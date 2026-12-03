@@ -15,6 +15,14 @@
   </script>
 </head>
 <body>
+  <!-- Interactive dot-matrix background (drawn by script.js) -->
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="hud" aria-hidden="true">
+    <span>x <b id="hudX">0000</b></span>
+    <span>y <b id="hudY">0000</b></span>
+    <span class="hud-hint">click to ping</span>
+  </div>
+
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a href="#top" class="logo">manvir<span>.</span>saini</a>
