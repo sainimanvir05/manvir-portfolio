@@ -154,3 +154,94 @@ document.getElementById('year').textContent = new Date().getFullYear();
     requestDraw();
   });
 })();
+
+// Scroll reveal + stat count-up
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+  const targets = document.querySelectorAll(
+    '.hero-text, .portrait, .stats, .section-label, .section-body > *, .log > li, .project'
+  );
+  targets.forEach((el) => {
+    el.classList.add('reveal');
+    // Stagger siblings slightly
+    const i = Array.prototype.indexOf.call(el.parentElement.children, el);
+    el.style.transitionDelay = Math.min(i, 4) * 60 + 'ms';
+  });
+
+  const countUp = (el) => {
+    const end = parseFloat(el.dataset.count);
+    const from = parseFloat(el.dataset.from || 0);
+    const decimals = parseInt(el.dataset.decimals || 0, 10);
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 1100);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = (from + (end - from) * eased).toFixed(decimals);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const scramble = (el) => {
+    const final = el.textContent;
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&';
+    let frame = 0;
+    const id = setInterval(() => {
+      el.textContent = final.split('').map((c, i) => (frame / 3 > i ? c : chars[Math.floor(Math.random() * chars.length)])).join('');
+      if (++frame > final.length * 3 + 6) { clearInterval(id); el.textContent = final; }
+    }, 45);
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('in');
+      if (entry.target.classList.contains('stats')) {
+        entry.target.querySelectorAll('[data-count]').forEach(countUp);
+        entry.target.querySelectorAll('[data-scramble]').forEach(scramble);
+      }
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  targets.forEach((el) => io.observe(el));
+})();
+
+// Phone menu
+(() => {
+  const btn = document.getElementById('menuBtn');
+  const nav = document.getElementById('mobileNav');
+  const setOpen = (open) => {
+    nav.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  btn.addEventListener('click', () => setOpen(nav.hidden));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+})();
+
+// Copy email to clipboard
+(() => {
+  const toast = document.getElementById('toast');
+  let timer;
+  const show = (msg) => {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('show'), 1800);
+  };
+  document.querySelectorAll('.copy-email').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.email;
+      try {
+        await navigator.clipboard.writeText(email);
+        show('Email copied ✓');
+      } catch (e) {
+        window.location.href = 'mailto:' + email;
+      }
+    });
+  });
+})();
