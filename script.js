@@ -32,7 +32,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
   const ctx = canvas.getContext('2d');
   const hudX = document.getElementById('hudX');
   const hudY = document.getElementById('hudY');
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const GAP = 24;
   const RADIUS = 160;
   const PUSH = 10;
@@ -129,7 +128,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
   new MutationObserver(() => { readColors(); requestDraw(); })
     .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
-  if (reduceMotion) return;
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -157,8 +155,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 // Scroll reveal + stat count-up
 (() => {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion || !('IntersectionObserver' in window)) return;
+  if (!('IntersectionObserver' in window)) return;
 
   const targets = document.querySelectorAll(
     '.hero-text, .portrait, .stats, .section-label, .section-body > *, .log > li, .project'

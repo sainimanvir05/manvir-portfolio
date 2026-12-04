@@ -628,10 +628,6 @@ a { color: inherit; text-decoration: none; }
   .contact-row .btn-sm { display: inline-block; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .log > li:first-child::before { animation: none; }
-}
 
 /* Touch screens: no sticky hover on project rows */
 @media (hover: none) {
