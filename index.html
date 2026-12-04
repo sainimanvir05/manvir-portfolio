@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=noclock1">
+  <link rel="stylesheet" href="styles.css?v=hud2">
   <script>
     // Apply saved theme before paint to avoid a flash
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -22,6 +22,7 @@
 
   <!-- Interactive dot-matrix background (drawn by script.js) -->
   <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="hud" aria-hidden="true"><span>x <b id="hudX">0000</b></span><span>y <b id="hudY">0000</b></span></div>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a href="#top" class="logo" aria-label="Manvir Saini, back to top"><span class="logo-dot" aria-hidden="true"></span><span class="logo-name" data-text="Manvir Saini">Manvir Saini</span><span class="logo-caret" aria-hidden="true"></span></a>
@@ -429,6 +430,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=noclock1"></script>
+  <script src="script.js?v=hud2"></script>
 </body>
 </html>
