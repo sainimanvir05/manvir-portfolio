@@ -8,43 +8,62 @@ document.getElementById('themeToggle').addEventListener('click', () => {
 
 // Local time in Easton, PA
 const clock = document.getElementById('clock');
-const fmt = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/New_York' });
+const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
 const tick = () => { clock.textContent = fmt.format(new Date()); };
 tick();
 setInterval(tick, 15000);
 
-// Highlight the nav link for the section in view
+// Highlight the nav link for the section in view, with a pill that slides to it
 const navLinks = document.querySelectorAll('.nav a');
+const navPill = document.querySelector('.nav-pill');
+function movePill() {
+  const a = document.querySelector('.nav a.active');
+  if (!navPill) return;
+  if (!a) { navPill.classList.remove('on'); return; }
+  navPill.style.width = a.offsetWidth + 'px';
+  navPill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+  navPill.classList.add('on');
+}
+window.addEventListener('resize', movePill);
+document.fonts && document.fonts.ready.then(movePill);
+// Above the first section (the hero), no link is highlighted
+new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) { navLinks.forEach((a) => a.classList.remove('active')); movePill(); }
+}, { rootMargin: '-40% 0px -55% 0px' }).observe(document.querySelector('.hero'));
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
     if (!entry.isIntersecting) return;
     navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+    movePill();
   });
 }, { rootMargin: '-40% 0px -55% 0px' });
-['about', 'skills', 'experience', 'projects', 'contact'].forEach((id) => observer.observe(document.getElementById(id)));
+['about', 'skills', 'experience', 'education', 'projects', 'contact'].forEach((id) => observer.observe(document.getElementById(id)));
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// Interactive dot-matrix background: dots near the cursor light up and push away,
-// faint crosshair lines track the cursor, and clicks send out a ping ripple.
+// Living background: flowing signal lines that drift on their own, bend away from
+// the cursor and glow orange near it; a click sends a ripple through them.
 (() => {
   const canvas = document.getElementById('bg');
   const ctx = canvas.getContext('2d');
   const hudX = document.getElementById('hudX');
   const hudY = document.getElementById('hudY');
-  const GAP = 24;
-  const RADIUS = 160;
-  const PUSH = 10;
+  const ROW = 30;      // space between lines
+  const STEP = 14;     // horizontal sample spacing
+  const RADIUS = 220;  // cursor reach
 
   let w = 0, h = 0, dpr = 1;
   let colors = {};
   const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
   const pings = [];
-  let rafId = null;
 
   function readColors() {
     const s = getComputedStyle(root);
-    colors = { dot: s.getPropertyValue('--dot').trim(), accent: s.getPropertyValue('--accent').trim() };
+    colors = {
+      line: s.getPropertyValue('--dot').trim(),
+      accent: s.getPropertyValue('--accent').trim(),
+      dark: root.dataset.theme !== 'light',
+    };
   }
 
   function resize() {
@@ -54,80 +73,82 @@ document.getElementById('year').textContent = new Date().getFullYear();
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    requestDraw();
+  }
+
+  function glow(x, y, r, alpha) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, colors.accent);
+    g.addColorStop(1, 'transparent');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
   }
 
   function draw(now) {
-    rafId = null;
-    mouse.x += (mouse.tx - mouse.x) * 0.2;
-    mouse.y += (mouse.ty - mouse.y) * 0.2;
-
-    for (let i = pings.length - 1; i >= 0; i--) {
-      if (now - pings[i].start > 1200) pings.splice(i, 1);
-    }
+    const t = now / 1000;
+    mouse.x += (mouse.tx - mouse.x) * 0.12;
+    mouse.y += (mouse.ty - mouse.y) * 0.12;
+    for (let i = pings.length - 1; i >= 0; i--) if (now - pings[i].start > 1600) pings.splice(i, 1);
 
     ctx.clearRect(0, 0, w, h);
 
-    // Crosshair through the cursor
-    if (mouse.active) {
-      ctx.globalAlpha = 0.12;
-      ctx.fillStyle = colors.accent;
-      ctx.fillRect(0, Math.round(mouse.y), w, 1);
-      ctx.fillRect(Math.round(mouse.x), 0, 1, h);
-    }
+    // Two slow aurora glows drifting around the page
+    const a = colors.dark ? 0.11 : 0.07;
+    glow(w * (0.75 + 0.15 * Math.sin(t * 0.13)), h * (0.25 + 0.2 * Math.cos(t * 0.11)), Math.max(w, h) * 0.55, a);
+    glow(w * (0.2 + 0.15 * Math.cos(t * 0.09)), h * (0.85 + 0.15 * Math.sin(t * 0.12)), Math.max(w, h) * 0.45, a * 0.7);
 
-    // Dots drift with scroll for a little depth
-    const offsetY = -((window.scrollY * 0.3) % GAP);
-    for (let y = offsetY; y < h + GAP; y += GAP) {
-      for (let x = GAP / 2; x < w; x += GAP) {
-        const dx = x - mouse.x;
-        const dy = y - mouse.y;
-        const d = Math.hypot(dx, dy) || 1;
-        let t = d < RADIUS ? 1 - d / RADIUS : 0;
-        t *= t;
+    // The lines, built once and stroked twice (base colour, then orange near the cursor)
+    const path = new Path2D();
+    const scroll = window.scrollY * 0.15;
+    const rows = Math.ceil(h / ROW) + 2;
+    for (let r = -1; r < rows; r++) {
+      const base = r * ROW - (scroll % ROW);
+      const k = r + Math.floor(scroll / ROW);
+      for (let x = -STEP; x <= w + STEP; x += STEP) {
+        let y = base
+          + Math.sin(x * 0.004 + t * 0.5 + k * 0.32) * 14
+          + Math.sin(x * 0.011 - t * 0.8 + k * 0.17) * 5;
 
-        // Ping ripple: a ring that expands from each click
+        // Bend away from the cursor
+        const dx = x - mouse.x, dy = y - mouse.y;
+        const d = Math.hypot(dx, dy);
+        if (d < RADIUS) {
+          const f = 1 - d / RADIUS;
+          y += (dy >= 0 ? 1 : -1) * f * f * 26;
+        }
+        // Ripples from clicks
         for (const p of pings) {
-          const age = (now - p.start) / 1200;
-          const ring = age * 520;
+          const age = (now - p.start) / 1600;
           const pd = Math.hypot(x - p.x, y - p.y);
-          const band = 1 - Math.abs(pd - ring) / 40;
-          if (band > 0) t = Math.max(t, band * (1 - age));
+          const band = 1 - Math.abs(pd - age * 700) / 60;
+          if (band > 0) y += Math.sin(band * Math.PI) * 18 * (1 - age);
         }
-
-        const px = x + (dx / d) * t * PUSH;
-        const py = y + (dy / d) * t * PUSH;
-        const size = 1.5 + t * 2;
-
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = colors.dot;
-        ctx.fillRect(px - size / 2, py - size / 2, size, size);
-        if (t > 0.02) {
-          ctx.globalAlpha = Math.min(1, t * 1.4);
-          ctx.fillStyle = colors.accent;
-          ctx.fillRect(px - size / 2, py - size / 2, size, size);
-        }
+        if (x === -STEP) path.moveTo(x, y); else path.lineTo(x, y);
       }
     }
+
     ctx.globalAlpha = 1;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = colors.line;
+    ctx.stroke(path);
 
-    const settling = Math.abs(mouse.tx - mouse.x) > 0.3 || Math.abs(mouse.ty - mouse.y) > 0.3;
-    if (settling || pings.length) requestDraw();
-  }
-
-  function requestDraw() {
-    if (!rafId) rafId = requestAnimationFrame(draw);
+    if (mouse.active) {
+      const g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, RADIUS * 1.3);
+      g.addColorStop(0, colors.accent);
+      g.addColorStop(1, 'transparent');
+      ctx.globalAlpha = 0.9;
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = g;
+      ctx.stroke(path);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
   }
 
   readColors();
   resize();
   window.addEventListener('resize', resize);
-  window.addEventListener('scroll', requestDraw, { passive: true });
-
-  // Redraw in the new colors when the theme changes
-  new MutationObserver(() => { readColors(); requestDraw(); })
-    .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-
+  new MutationObserver(readColors).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -137,20 +158,15 @@ document.getElementById('year').textContent = new Date().getFullYear();
     mouse.active = true;
     hudX.textContent = String(Math.round(e.clientX)).padStart(4, '0');
     hudY.textContent = String(Math.round(e.clientY + window.scrollY)).padStart(4, '0');
-    requestDraw();
   });
-
   document.addEventListener('mouseleave', () => {
-    mouse.tx = mouse.ty = -9999;
-    mouse.x = mouse.y = -9999;
+    mouse.tx = mouse.ty = mouse.x = mouse.y = -9999;
     mouse.active = false;
-    requestDraw();
   });
-
   window.addEventListener('pointerdown', (e) => {
     pings.push({ x: e.clientX, y: e.clientY, start: performance.now() });
-    requestDraw();
   });
+  requestAnimationFrame(draw);
 })();
 
 // Scroll reveal + stat count-up
@@ -158,7 +174,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   if (!('IntersectionObserver' in window)) return;
 
   const targets = document.querySelectorAll(
-    '.hero-text, .portrait, .stats, .section-label, .section-body > *, .log > li, .project'
+    '.hero-text, .portrait, .stats, .section-label, .section-body > *, .xp-item, .class-grid li, .project'
   );
   targets.forEach((el) => {
     el.classList.add('reveal');
@@ -195,6 +211,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       entry.target.classList.add('in');
+      setTimeout(() => { entry.target.style.transitionDelay = ''; }, 1000);
       if (entry.target.classList.contains('stats')) {
         entry.target.querySelectorAll('[data-count]').forEach(countUp);
         entry.target.querySelectorAll('[data-scramble]').forEach(scramble);
@@ -229,6 +246,102 @@ document.getElementById('year').textContent = new Date().getFullYear();
     track.style.setProperty('--dur', items.length * (copies / 2) * 2.5 + 's');
   });
 })();
+
+// Header name: decodes from random characters on load and on hover
+(() => {
+  const el = document.querySelector('.logo-name');
+  if (!el) return;
+  const text = el.dataset.text;
+  // Lock the width so the scrambled letters don't nudge the menu around
+  el.style.display = 'inline-block';
+  const lockWidth = () => { el.style.width = ''; el.style.width = el.offsetWidth + 'px'; };
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#%&@*';
+  let timer = null;
+  const decode = () => {
+    if (timer) return;
+    lockWidth();
+    let frame = 0;
+    timer = setInterval(() => {
+      el.textContent = text.split('').map((c, i) => {
+        if (c === ' ' || frame / 2 > i) return c;
+        return chars[Math.floor(Math.random() * chars.length)];
+      }).join('');
+      if (++frame > text.length * 2 + 2) { clearInterval(timer); timer = null; el.textContent = text; }
+    }, 40);
+  };
+  // Run once the real font has loaded, so the width lock matches the final text
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(decode);
+  el.closest('.logo').addEventListener('mouseenter', decode);
+})();
+
+// Greeting loader: Hello in the four languages I speak, then the curtain lifts
+(() => {
+  const loader = document.getElementById('loader');
+  if (!loader || !root.classList.contains('is-loading')) return;
+  const word = loader.querySelector('.loader-word');
+  const words = ['Hello', 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', 'नमस्ते', 'آداب', 'Hello'];
+  let i = 0;
+  const next = () => {
+    i++;
+    if (i < words.length) {
+      word.textContent = words[i];
+      setTimeout(next, i === words.length - 1 ? 420 : 260);
+    } else {
+      loader.classList.add('out');
+      setTimeout(() => { root.classList.remove('is-loading'); loader.remove(); }, 900);
+    }
+  };
+  setTimeout(next, 600);
+  try { sessionStorage.setItem('greeted', '1'); } catch (e) {}
+})();
+
+// Giant name band: drifts sideways and speeds up / flips with your scroll
+(() => {
+  const track = document.querySelector('.name-track');
+  if (!track) return;
+  track.innerHTML += track.innerHTML; // two copies for a seamless loop
+  let x = 0, dir = -1, boost = 0, lastY = window.scrollY, last = performance.now();
+  const step = (now) => {
+    const dt = Math.min(64, now - last); last = now;
+    const half = track.scrollWidth / 2;
+    x += dir * (0.045 + boost) * dt;
+    boost *= 0.92;
+    if (x <= -half) x += half;
+    if (x > 0) x -= half;
+    track.style.transform = 'translate3d(' + x + 'px,0,0)';
+    requestAnimationFrame(step);
+  };
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY, d = y - lastY; lastY = y;
+    if (d !== 0) dir = d > 0 ? -1 : 1;
+    boost = Math.min(1.2, boost + Math.abs(d) * 0.004);
+  }, { passive: true });
+  requestAnimationFrame(step);
+})();
+
+// Spotlight follows the cursor
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  root.style.setProperty('--mx', e.clientX + 'px');
+  root.style.setProperty('--my', e.clientY + 'px');
+}, { passive: true });
+
+// Magnetic buttons: pulled a little toward the cursor while hovered
+document.querySelectorAll('[data-magnetic]').forEach((el) => {
+  const strength = parseFloat(el.dataset.magnetic) || 0.35;
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    el.style.transition = 'transform 0.15s ease-out';
+    el.style.transform = 'translate(' + dx * strength + 'px,' + dy * strength + 'px)';
+  });
+  el.addEventListener('pointerleave', () => {
+    el.style.transition = '';
+    el.style.transform = '';
+  });
+});
 
 // Phone menu
 (() => {
