@@ -6,12 +6,6 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   try { localStorage.setItem('theme', next); } catch (e) {}
 });
 
-// Local time in Easton, PA
-const clock = document.getElementById('clock');
-const fmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
-const tick = () => { clock.textContent = fmt.format(new Date()); };
-tick();
-setInterval(tick, 15000);
 
 // Highlight the nav link for the section in view, with a pill that slides to it
 const navLinks = document.querySelectorAll('.nav a');
