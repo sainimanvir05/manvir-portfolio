@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=fun3">
+  <link rel="stylesheet" href="styles.css?v=xp2">
   <script>
     // Apply saved theme before paint to avoid a flash
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -74,7 +74,7 @@
           <span class="dot"></span>Open to internships and full-time roles<span class="meta-sep"></span><span>Easton, PA</span>
         </p>
         <div class="hero-cta">
-          <a class="btn primary" href="#projects" data-magnetic>See my work</a>
+          <a class="btn primary" href="#experience" data-magnetic>See my work</a>
           <button class="btn copy-email" type="button" data-email="sainimanvir05@gmail.com">sainimanvir05@gmail.com <span class="copy-hint">Copy</span></button>
         </div>
       </div>
@@ -204,14 +204,13 @@
                 <div class="xp-top">
                   <div>
                     <h3>Learning Assistant, IST 230 <em class="badge">Latest</em></h3>
-                    <p class="xp-org">Penn State University · College of IST</p>
+                    <p class="xp-org">Penn State University · College of IST · <a class="xp-link" href="https://bulletins.psu.edu/search/?P=IST%20230" target="_blank" rel="noopener">About IST 230 ↗</a></p>
                   </div>
                   <time>Aug — Dec 2026</time>
                 </div>
                 <ul class="xp-points">
-                  <li>Supported students in IST 230: Language, Logic &amp; Discrete Mathematics — a core IST course covering sets and functions, logic and Boolean algebra, combinatorics, graphs and trees, induction and recursion, and finite state machines.</li>
-                  <li>Broke down abstract concepts one-on-one and in small groups, connecting them to real applications like public-key encryption, database queries and pattern matching.</li>
-                  <li>Partnered with the instructor to prepare for class, lead in-class activities and tutor outside of class, flagging the topics students struggled with most.</li>
+                  <li>Tutored students one-on-one and in small groups in IST 230, Penn State's core discrete math course: logic, sets, graphs and proofs.</li>
+                  <li>Helped the instructor prep and run class activities, and flagged the topics students struggled with most.</li>
                 </ul>
                 <ul class="xp-tags"><li>Teaching</li><li>Discrete math</li><li>Tutoring</li></ul>
               </div>
@@ -228,11 +227,12 @@
                   <time>Jun — Jul 2026</time>
                 </div>
                 <ul class="xp-points">
-                  <li>Designed and led social engineering engagements — helpdesk vishing and OSINT recon — to test client exposure to human-layer attacks.</li>
-                  <li>Built a security assessment checklist that was adopted as a core risk-evaluation tool.</li>
-                  <li>Built a Business Impact Analysis application in Onspring for enterprise risk management.</li>
+                  <li>Ran social engineering engagements end to end: built target profiles with OSINT, crafted pretexts, then called client helpdesks posing as employees to test identity verification live.</li>
+                  <li>Turned each engagement into a report on what was given up, why verification failed, and the training and process fixes to close the gap.</li>
+                  <li>Built a security assessment checklist that scores a client's risk posture across key controls like MFA, patching, backups and helpdesk verification. The team adopted it as a standard tool for client assessments.</li>
+                  <li>Developed a Business Impact Analysis app in Onspring that maps critical business processes and scores the cost of downtime, feeding the enterprise risk program.</li>
                 </ul>
-                <ul class="xp-tags"><li>Vishing</li><li>OSINT</li><li>Onspring</li><li>Risk assessment</li></ul>
+                <ul class="xp-tags"><li>Vishing</li><li>OSINT</li><li>Pretexting</li><li>Risk assessment</li><li>Onspring</li><li>GRC</li></ul>
               </div>
             </li>
 
@@ -330,73 +330,24 @@
     <section class="section wrap" id="projects">
       <h2 class="section-label">Projects</h2>
       <div class="section-body">
-        <!-- Each project is one <article>. Copy one to add more. -->
-        <article class="project">
-          <span class="project-num">P—01</span>
-          <div>
-            <h3>Social engineering assessments</h3>
-            <p>Profiled targets with OSINT, then called client helpdesks posing as employees to see what they'd give up.
-              Reported where training and verification steps failed, and how to fix them.</p>
-            <p class="stack">OSINT / Vishing / Pretexting / Reporting</p>
-            <figure class="diagram">
-              <ol class="flow">
-                <li><b>01</b>OSINT recon<small>LinkedIn, org charts, public records</small></li>
-                <li><b>02</b>Pretext<small>Build a believable caller story</small></li>
-                <li class="hot"><b>03</b>Helpdesk call<small>Test identity verification live</small></li>
-                <li><b>04</b>Findings<small>What was disclosed, and why</small></li>
-                <li><b>05</b>Fixes<small>Training &amp; process changes</small></li>
-              </ol>
-              <figcaption>Engagement flow</figcaption>
-            </figure>
-          </div>
-          <span class="project-meta">CAI · 2026<i>→</i></span>
-        </article>
+        <!-- Projects are cleared for now. Add each new project as an <article class="project"> here (see git history for the old ones). -->
+        <div class="projects-empty">
+          <span class="projects-empty-dot" aria-hidden="true"></span>
+          <p><strong>New projects on the way.</strong> In the meantime, the work I did at CAI is under <a href="#experience">Experience</a>.</p>
+        </div>
+      </div>
+    </section>
 
-        <article class="project">
-          <span class="project-num">P—02</span>
-          <div>
-            <h3>Security assessment checklist</h3>
-            <p>A structured checklist for scoring an organization's risk posture across its controls. The team adopted
-              it as a standard tool for client assessments.</p>
-            <p class="stack">Risk assessment / Security controls / GRC</p>
-            <figure class="diagram">
-              <div class="checklist">
-                <div class="check-head"><span>Control</span><span>Status</span></div>
-                <div class="check-row"><span>MFA enforced for all users</span><em class="pass">PASS</em></div>
-                <div class="check-row"><span>Patching within 30 days</span><em class="pass">PASS</em></div>
-                <div class="check-row"><span>Helpdesk caller verification</span><em class="warn">PARTIAL</em></div>
-                <div class="check-row"><span>Offline, tested backups</span><em class="fail">FAIL</em></div>
-                <div class="check-score">
-                  <span>Risk posture</span>
-                  <div class="meter"><i style="--w: 68%"></i></div>
-                  <b>68/100</b>
-                </div>
-              </div>
-              <figcaption>Example output — not client data</figcaption>
-            </figure>
-          </div>
-          <span class="project-meta">CAI · 2026<i>→</i></span>
-        </article>
-
-        <article class="project">
-          <span class="project-num">P—03</span>
-          <div>
-            <h3>Business impact analysis app</h3>
-            <p>An Onspring application for mapping critical business processes and scoring what a disruption would
-              cost — feeding the company's enterprise risk program.</p>
-            <p class="stack">Onspring / BIA / Enterprise risk</p>
-            <figure class="diagram">
-              <div class="bia">
-                <div class="bia-row"><span>Payroll</span><div class="bar"><i style="--w: 92%"></i></div><em>Critical · RTO 4h</em></div>
-                <div class="bia-row"><span>Customer portal</span><div class="bar"><i style="--w: 78%"></i></div><em>High · RTO 8h</em></div>
-                <div class="bia-row"><span>Email</span><div class="bar"><i style="--w: 60%"></i></div><em>High · RTO 24h</em></div>
-                <div class="bia-row"><span>Internal wiki</span><div class="bar"><i style="--w: 22%"></i></div><em>Low · RTO 72h</em></div>
-              </div>
-              <figcaption>Process impact scoring — example data</figcaption>
-            </figure>
-          </div>
-          <span class="project-meta">CAI · 2026<i>→</i></span>
-        </article>
+    <!-- Spot the phish mini-game (built by script.js) -->
+    <section class="section wrap" id="phish">
+      <h2 class="section-label">Play</h2>
+      <div class="section-body">
+        <div class="skills-head stack-title">
+          <p>// Mini game</p>
+          <h3>Spot the <em>phish</em></h3>
+          <span>You work at Acme (acme.com). Six emails just hit your inbox. Phish or legit?</span>
+        </div>
+        <div class="phish-game" id="phishGame"></div>
       </div>
     </section>
 
@@ -443,6 +394,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=fun3"></script>
+  <script src="script.js?v=xp2"></script>
 </body>
 </html>
