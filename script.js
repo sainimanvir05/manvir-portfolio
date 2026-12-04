@@ -937,6 +937,411 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   start();
 })();
 
+// Password crack timer: rough estimate, runs only in the browser
+(() => {
+  const box = document.getElementById('crack');
+  if (!box) return;
+  const input = box.querySelector('input');
+  const time = box.querySelector('.pw-time');
+  const label = box.querySelector('.pw-label');
+  const bar = box.querySelector('.pw-bar i');
+  const tips = box.querySelector('.pw-tips');
+  const common = ['password', 'passw0rd', '123456', '12345678', '123456789', 'qwerty', 'qwerty123', 'letmein', 'iloveyou', 'admin', 'welcome', 'monkey', 'dragon', 'football', 'baseball', 'abc123', '111111', 'sunshine', 'princess', 'master', 'login', 'starwars', 'whatever', 'shadow', 'superman', 'pennstate', 'wearepennstate', 'nittanylions', 'golf', 'snowboard', 'manvir', 'summer', 'winter', 'spring', 'autumn', 'fall', 'hello', 'secret', 'computer', 'soccer', 'hockey', 'basketball'];
+  const seqs = ['abcdefghijklmnopqrstuvwxyz', '0123456789', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  const hasSeq = (p) => {
+    const s = p.toLowerCase();
+    for (const q of seqs) for (let i = 0; i + 4 <= q.length; i++) if (s.includes(q.slice(i, i + 4))) return true;
+    return false;
+  };
+  const human = (sec) => {
+    if (sec < 1) return 'Instantly';
+    const units = [['second', 60], ['minute', 60], ['hour', 24], ['day', 30.4], ['month', 12]];
+    let v = sec;
+    for (const [u, n] of units) { if (v < n) return Math.round(v) + ' ' + u + (Math.round(v) === 1 ? '' : 's'); v /= n; }
+    if (v < 1000) return Math.round(v) + ' year' + (Math.round(v) === 1 ? '' : 's');
+    if (v > 1.4e10) return 'Longer than the universe has existed';
+    const big = [[1e9, 'billion'], [1e6, 'million'], [1e3, 'thousand']];
+    for (const [n, w] of big) if (v >= n) return Math.round(v / n) + ' ' + w + ' years';
+  };
+  const rate = (bits) => bits < 28 ? ['Very weak', '#ff4d4d', 'is-bad']
+    : bits < 40 ? ['Weak', '#ff8a3d', 'is-bad']
+    : bits < 60 ? ['Okay', '#f5c542', 'is-mid']
+    : bits < 80 ? ['Strong', '#2fbf71', 'is-good']
+    : ['Very strong', '#2fbf71', 'is-good'];
+
+  const update = () => {
+    const p = input.value;
+    if (!p) {
+      time.textContent = '—'; label.textContent = 'Type something to test'; label.style.color = '';
+      bar.style.width = '0'; tips.innerHTML = ''; box.className = 'toy pw'; return;
+    }
+    const lower = /[a-z]/.test(p), upper = /[A-Z]/.test(p), digit = /\d/.test(p), sym = /[^a-zA-Z0-9]/.test(p);
+    const pool = (lower ? 26 : 0) + (upper ? 26 : 0) + (digit ? 10 : 0) + (sym ? 33 : 0);
+    let bits = p.length * Math.log2(pool);
+    const base = p.toLowerCase().replace(/[\d!@#$%^&*.]+$/, '');
+    const isCommon = common.includes(p.toLowerCase()) || common.includes(base);
+    if (isCommon) bits = Math.min(bits, 12);
+    if (/(.)\1{2,}/.test(p)) bits -= 8;
+    if (hasSeq(p)) bits -= 10;
+    bits = Math.max(0, bits);
+    const seconds = Math.pow(2, bits) / 2 / 1e10;
+    const [word, color, cls] = rate(bits);
+    time.textContent = human(seconds);
+    label.textContent = word; label.style.color = color;
+    bar.style.width = Math.min(100, Math.max(4, bits / 100 * 100)) + '%';
+    bar.style.background = color;
+    box.className = 'toy pw ' + cls;
+    const t = [];
+    if (isCommon) t.push("That one's on every attacker's list of common passwords.");
+    if (p.length < 12) t.push('Make it longer. Length beats everything else.');
+    if (hasSeq(p)) t.push('Skip keyboard runs and sequences like "1234" or "qwer".');
+    if (!(upper && lower && digit && sym) && p.length < 16) t.push('Mix in ' + [!upper && 'capitals', !digit && 'numbers', !sym && 'symbols'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.');
+    if (!t.length) t.push('Nice. A long passphrase like this plus a password manager is the move.');
+    tips.innerHTML = t.slice(0, 2).map((x) => '<li>' + x + '</li>').join('');
+  };
+  input.addEventListener('input', update);
+  box.querySelector('.pw-eye').addEventListener('click', (e) => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    e.currentTarget.setAttribute('aria-pressed', String(show));
+    e.currentTarget.textContent = show ? 'Hide' : 'Show';
+  });
+  update();
+})();
+
+// Self-destruct: the page crumbles, falls, then puts itself back together
+(() => {
+  const btn = document.getElementById('selfDestruct');
+  if (!btn) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let busy = false;
+  const overlay = document.createElement('div');
+  overlay.className = 'sd-overlay';
+  overlay.setAttribute('aria-live', 'assertive');
+
+  const pieces = () => {
+    const sel = '.topbar, .hero-text > *, .name-band, .section-label, .about-lead, .otc-head, .otc-photo, .skills-head, .skill-card, .stack-head, .xp-item, .edu-degree, .projects-empty, .ph-bar, .ph-mail, .ph-actions, .ph-result, .toy, .vb, .play-sub, .cta-title, .cta-sub, .cta-row > *, .putt-head, .putt-green, .footer > *, .hud';
+    const all = [...document.querySelectorAll(sel)];
+    const vh = innerHeight;
+    return all.filter((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > vh + 40 || r.width === 0) return false;
+      return !all.some((o) => o !== el && o.contains(el));
+    });
+  };
+
+  const say = (html) => { overlay.innerHTML = html; };
+  btn.addEventListener('click', () => {
+    if (busy) return;
+    busy = true;
+    document.body.appendChild(overlay);
+    overlay.className = 'sd-overlay show';
+    let n = 3;
+    say('<b>Self-destruct in</b><span>' + n + '</span>');
+    const tick = setInterval(() => {
+      n--;
+      if (n > 0) { say('<b>Self-destruct in</b><span>' + n + '</span>'); if (!calm) document.body.classList.add('sd-shake'); return; }
+      clearInterval(tick);
+      overlay.className = 'sd-overlay';
+      document.body.classList.remove('sd-shake');
+      boom();
+    }, 800);
+  });
+
+  const boom = () => {
+    const els = pieces();
+    // It only runs when someone presses the button, so it plays even with reduced motion on (minus the shake)
+    const st = els.map((el) => ({ el, x: 0, y: 0, r: 0, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 9 - 2, vr: (Math.random() - 0.5) * 9, delay: Math.random() * 220 }));
+    els.forEach((el) => { el.style.transition = 'none'; el.style.willChange = 'transform'; });
+    document.documentElement.classList.add('sd-falling');
+    const t0 = performance.now();
+    let lastT = t0;
+    const fall = (now) => {
+      const k = Math.min(3, (now - lastT) / 16.67); lastT = now;
+      for (const p of st) {
+        if (now - t0 < p.delay) continue;
+        p.vy += 0.55 * k; p.x += p.vx * k; p.y += p.vy * k; p.r += p.vr * k;
+        p.el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) rotate(' + p.r + 'deg)';
+      }
+      if (now - t0 < 2200) requestAnimationFrame(fall);
+      else {
+        overlay.className = 'sd-overlay show';
+        say('<b>Oops.</b><span class="small">Rebuilding…</span>');
+        setTimeout(() => {
+          st.forEach((p, i) => {
+            p.el.style.transition = 'transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) ' + (i * 25) + 'ms';
+            p.el.style.transform = '';
+          });
+          overlay.className = 'sd-overlay';
+          setTimeout(() => {
+            els.forEach((el) => { el.style.transition = ''; el.style.willChange = ''; });
+            document.documentElement.classList.remove('sd-falling');
+            finish();
+          }, 900 + els.length * 25);
+        }, 1100);
+      }
+    };
+    requestAnimationFrame(fall);
+  };
+  const finish = () => {
+    overlay.remove();
+    busy = false;
+    btn.textContent = 'Seriously, do not press';
+  };
+})();
+
+// Beach volleyball: you vs the computer, first to 7
+(() => {
+  const box = document.getElementById('volley');
+  if (!box) return;
+  const cv = box.querySelector('canvas');
+  const ctx = cv.getContext('2d');
+  const overlay = box.querySelector('.vb-overlay');
+  const oTitle = overlay.querySelector('.vb-title');
+  const oHelp = overlay.querySelector('.vb-help');
+  const oBtn = overlay.querySelector('button');
+  // the court is drawn in a fixed 800x360 space and scaled to fit
+  const VW = 800, VH = 360, GROUND = 322, NET_X = 400, NET_TOP = 200, NET_W = 8, BR = 13, PR = 31, WIN = 7;
+  const G = 0.3, PG = 0.85, JUMP = 13.5, MAXV = 14.5;
+  let W = 0, dpr = 1, scale = 1, raf = 0, last = 0, visible = false;
+  const mk = (x, min, max, speed) => ({ x, y: GROUND, vx: 0, vy: 0, min, max, speed, home: x });
+  const you = mk(200, PR, NET_X - NET_W / 2 - PR, 6.4);
+  const cpu = mk(600, NET_X + NET_W / 2 + PR, VW - PR, 5.4);
+  const ball = { x: 200, y: 90, vx: 0, vy: 0, a: 0 };
+  const keys = { left: false, right: false, jump: false };
+  let score = [0, 0], state = 'idle', server = 0, msg = '', msgUntil = 0, cpuJumpCool = 0;
+
+  const resize = () => {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; scale = W / VW;
+    cv.width = W * dpr; cv.height = W * (VH / VW) * dpr;
+    draw();
+  };
+
+  const serve = () => {
+    you.x = you.home; cpu.x = cpu.home;
+    for (const p of [you, cpu]) { p.y = GROUND; p.vx = p.vy = 0; }
+    ball.x = server === 0 ? you.home - 6 : cpu.home + 6;
+    ball.y = 70; ball.vx = 0; ball.vy = 0;
+  };
+  const show = (title, help, btn) => {
+    oTitle.textContent = title; oHelp.innerHTML = help; oBtn.textContent = btn;
+    overlay.hidden = false;
+  };
+  const start = () => {
+    if (state === 'over' || state === 'idle') { score = [0, 0]; server = 0; serve(); }
+    state = 'play'; overlay.hidden = true;
+    box.classList.add('active');
+    loop();
+  };
+  const pause = () => {
+    if (state !== 'play') return;
+    state = 'paused';
+    keys.left = keys.right = keys.jump = false;
+    box.classList.remove('active');
+    show('Paused', 'Score ' + score[0] + ' – ' + score[1], 'Resume');
+  };
+  oBtn.addEventListener('click', (e) => { e.stopPropagation(); start(); });
+  cv.addEventListener('click', () => { if (state !== 'play') start(); });
+  document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) pause(); });
+
+  // keyboard: only grabbed while a game is running, so the page scrolls normally otherwise
+  const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'jump', w: 'jump', W: 'jump', ' ': 'jump' };
+  addEventListener('keydown', (e) => {
+    if (state !== 'play' || !map[e.key]) return;
+    e.preventDefault(); keys[map[e.key]] = true;
+  });
+  addEventListener('keyup', (e) => { if (map[e.key]) keys[map[e.key]] = false; });
+  // touch buttons
+  box.querySelectorAll('[data-vb]').forEach((b) => {
+    const k = b.dataset.vb;
+    const on = (e) => { e.preventDefault(); if (state !== 'play') start(); keys[k] = true; b.classList.add('down'); };
+    const off = () => { keys[k] = false; b.classList.remove('down'); };
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointerleave', off);
+    b.addEventListener('pointercancel', off);
+  });
+
+  const movePlayer = (p, k) => {
+    p.x = Math.max(p.min, Math.min(p.max, p.x + p.vx * k));
+    p.vy += PG * k; p.y += p.vy * k;
+    if (p.y > GROUND) { p.y = GROUND; p.vy = 0; }
+  };
+  const brain = (k) => {
+    let tx = cpu.home;
+    if (ball.x > NET_X - 60 || ball.vx > 0) {
+      // where will the ball come down to head height?
+      let bx = ball.x, by = ball.y, vx = ball.vx, vy = ball.vy;
+      for (let i = 0; i < 160 && !(vy > 0 && by > GROUND - 75); i++) {
+        vy += G; bx += vx; by += vy;
+        if (bx < BR) { bx = BR; vx = -vx; }
+        if (bx > VW - BR) { bx = VW - BR; vx = -vx; }
+      }
+      if (bx > NET_X) tx = bx + 16; // stand just behind it so the hit goes back over the net
+    }
+    const dx = tx - cpu.x;
+    cpu.vx = Math.abs(dx) < 5 ? 0 : Math.sign(dx) * cpu.speed;
+    cpuJumpCool -= k;
+    const close = Math.abs(ball.x - cpu.x) < 50 && ball.x > NET_X && ball.y > NET_TOP - 70 && ball.y < GROUND - 80 && ball.vy > -1;
+    if (close && cpu.y >= GROUND && cpuJumpCool <= 0 && Math.random() < 0.18) { cpu.vy = -JUMP; cpuJumpCool = 40; }
+  };
+  const bump = (p) => {
+    const cx = p.x, cy = p.y - 40;
+    const dx = ball.x - cx, dy = ball.y - cy, d = Math.hypot(dx, dy);
+    if (d >= PR + BR || d === 0) return;
+    const nx = dx / d, ny = dy / d;
+    ball.x = cx + nx * (PR + BR); ball.y = cy + ny * (PR + BR);
+    const rvx = ball.vx - p.vx, rvy = ball.vy - p.vy, dot = rvx * nx + rvy * ny;
+    if (dot < 0) { ball.vx = rvx - 2 * dot * nx + p.vx * 0.55; ball.vy = rvy - 2 * dot * ny + p.vy * 0.55; }
+    if (ny < 0.5 && ball.vy > -6) ball.vy = -6 - Math.random() * 2.5;
+    const sp = Math.hypot(ball.vx, ball.vy), want = Math.min(MAXV, Math.max(9.5, sp));
+    ball.vx *= want / sp; ball.vy *= want / sp;
+  };
+  const netHit = () => {
+    const x0 = NET_X - NET_W / 2, x1 = NET_X + NET_W / 2;
+    const cx = Math.max(x0, Math.min(ball.x, x1)), cy = Math.max(NET_TOP, Math.min(ball.y, GROUND));
+    let nx = ball.x - cx, ny = ball.y - cy; const d = Math.hypot(nx, ny);
+    if (d >= BR) return;
+    if (d === 0) { nx = ball.x < NET_X ? -1 : 1; ny = 0; } else { nx /= d; ny /= d; }
+    ball.x = cx + nx * BR; ball.y = cy + ny * BR;
+    const dot = ball.vx * nx + ball.vy * ny;
+    if (dot < 0) { ball.vx -= 1.8 * dot * nx; ball.vy -= 1.8 * dot * ny; }
+  };
+  const point = (winner) => {
+    score[winner]++;
+    server = winner;
+    if (score[winner] >= WIN) {
+      state = 'over';
+      box.classList.remove('active');
+      show(winner === 0 ? 'You win! 🏐' : 'CPU wins this one', 'Final score ' + score[0] + ' – ' + score[1], 'Play again');
+      return;
+    }
+    state = 'point';
+    msg = winner === 0 ? 'Your point!' : 'CPU point';
+    msgUntil = performance.now() + 1100;
+  };
+
+  const step = (k, now) => {
+    if (state === 'point') {
+      if (now > msgUntil) { serve(); state = 'play'; }
+      return;
+    }
+    if (state !== 'play') return;
+    you.vx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    you.vx *= you.speed;
+    if (keys.jump && you.y >= GROUND) you.vy = -JUMP;
+    brain(k);
+    movePlayer(you, k); movePlayer(cpu, k);
+    // sub-steps keep a fast ball from tunnelling through heads or the net
+    const n = Math.max(1, Math.ceil(Math.hypot(ball.vx, ball.vy) * k / 5));
+    for (let i = 0; i < n; i++) {
+      ball.vy += G * k / n;
+      ball.x += ball.vx * k / n; ball.y += ball.vy * k / n;
+      if (ball.x < BR) { ball.x = BR; ball.vx = Math.abs(ball.vx) * 0.9; }
+      if (ball.x > VW - BR) { ball.x = VW - BR; ball.vx = -Math.abs(ball.vx) * 0.9; }
+      bump(you); bump(cpu); netHit();
+      if (ball.y + BR >= GROUND) { ball.y = GROUND - BR; point(ball.x < NET_X ? 1 : 0); return; }
+    }
+    ball.a += ball.vx * 0.04 * k;
+  };
+
+  // ---------- drawing ----------
+  const person = (p, shirt, hair, mine) => {
+    const x = p.x, y = p.y, air = p.y < GROUND - 1;
+    const skin = '#c68b5e';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.beginPath(); ctx.ellipse(x, GROUND + 3, 20 - (GROUND - y) * 0.06, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = skin; ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y); ctx.lineTo(x - 6, y - 24);
+    ctx.moveTo(x + 8, y); ctx.lineTo(x + 6, y - 24);
+    ctx.stroke();
+    ctx.fillStyle = '#23232a';
+    ctx.beginPath(); ctx.roundRect(x - 12, y - 30, 24, 10, 4); ctx.fill();
+    ctx.fillStyle = shirt;
+    ctx.beginPath(); ctx.roundRect(x - 13, y - 55, 26, 30, 9); ctx.fill();
+    ctx.strokeStyle = skin; ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    if (air) { ctx.moveTo(x - 10, y - 50); ctx.lineTo(x - 18, y - 80); ctx.moveTo(x + 10, y - 50); ctx.lineTo(x + 18, y - 80); }
+    else { ctx.moveTo(x - 11, y - 50); ctx.lineTo(x - 3, y - 30); ctx.moveTo(x + 11, y - 50); ctx.lineTo(x + 3, y - 30); }
+    ctx.stroke();
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(x, y - 67, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hair;
+    if (mine) { // curly top
+      for (const [hx, hy, r] of [[-8, -73, 5], [-3, -77, 5.5], [3, -77, 5.5], [8, -73, 5], [0, -79, 5]]) { ctx.beginPath(); ctx.arc(x + hx, y + hy, r, 0, Math.PI * 2); ctx.fill(); }
+    } else { // cap
+      ctx.beginPath(); ctx.arc(x, y - 70, 11.5, Math.PI, 0); ctx.fill();
+      ctx.fillRect(x - 15, y - 71, 12, 3.5);
+    }
+  };
+  const draw = (now = 0) => {
+    if (!W) return;
+    const light = root.dataset.theme === 'light';
+    const accent = getComputedStyle(root).getPropertyValue('--accent').trim();
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, light ? '#8fd0ff' : '#121a30'); sky.addColorStop(1, light ? '#e6f6ff' : '#3b2536');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, VW, GROUND);
+    ctx.fillStyle = light ? '#ffd166' : '#f3e3c4';
+    ctx.beginPath(); ctx.arc(light ? 690 : 110, light ? 64 : 58, light ? 26 : 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = light ? '#4aa9de' : '#1c3554'; ctx.fillRect(0, GROUND - 34, VW, 34);
+    ctx.fillStyle = light ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.12)';
+    for (let i = 0; i < 9; i++) ctx.fillRect(((i * 97 + now / 40) % (VW + 60)) - 60, GROUND - 22 + (i % 3) * 7, 34, 2);
+    ctx.fillStyle = light ? '#f1d9a1' : '#c4a26a'; ctx.fillRect(0, GROUND, VW, VH - GROUND);
+    // net
+    ctx.fillStyle = light ? '#ffffff' : '#ececf0';
+    ctx.fillRect(NET_X - 2, NET_TOP - 4, 4, GROUND - NET_TOP + 4);
+    ctx.strokeStyle = light ? 'rgba(40,40,50,0.35)' : 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1;
+    for (let y = NET_TOP + 8; y < NET_TOP + 70; y += 8) { ctx.beginPath(); ctx.moveTo(NET_X - NET_W / 2, y); ctx.lineTo(NET_X + NET_W / 2, y); ctx.stroke(); }
+    ctx.fillStyle = accent; ctx.fillRect(NET_X - NET_W / 2 - 1, NET_TOP - 4, NET_W + 2, 6);
+    // ball shadow, players, ball
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    const sh = Math.max(4, 13 - (GROUND - ball.y) * 0.03);
+    ctx.beginPath(); ctx.ellipse(ball.x, GROUND + 3, sh, 3, 0, 0, Math.PI * 2); ctx.fill();
+    person(you, accent, '#1a1410', true);
+    person(cpu, '#3a7bd5', '#1f4f99', false);
+    ctx.save(); ctx.translate(ball.x, ball.y); ctx.rotate(ball.a);
+    ctx.fillStyle = '#fff7df'; ctx.beginPath(); ctx.arc(0, 0, BR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#f2a33a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, BR, -0.6, 1.4); ctx.stroke();
+    ctx.strokeStyle = '#3a7bd5';
+    ctx.beginPath(); ctx.arc(-BR * 0.9, -BR * 0.2, BR, -0.9, 0.9); ctx.stroke();
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, BR, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    // score
+    ctx.textAlign = 'center';
+    ctx.fillStyle = light ? 'rgba(20,20,30,0.75)' : 'rgba(255,255,255,0.85)';
+    ctx.font = '600 34px Geist, system-ui, sans-serif';
+    ctx.fillText(score[0], NET_X - 46, 48); ctx.fillText(score[1], NET_X + 46, 48);
+    ctx.font = '500 11px "Geist Mono", monospace';
+    ctx.fillStyle = light ? 'rgba(20,20,30,0.5)' : 'rgba(255,255,255,0.5)';
+    ctx.fillText('YOU', NET_X - 46, 64); ctx.fillText('CPU', NET_X + 46, 64);
+    if (state === 'point') {
+      ctx.font = '600 22px Geist, system-ui, sans-serif';
+      ctx.fillStyle = light ? '#14141a' : '#ffffff';
+      ctx.fillText(msg, NET_X, 128);
+    }
+  };
+
+  const frame = (now) => {
+    const k = Math.min(2.5, (now - last) / 16.67); last = now;
+    step(k, now); draw(now);
+    raf = visible && (state === 'play' || state === 'point') ? requestAnimationFrame(frame) : 0;
+  };
+  const loop = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (!visible) pause(); }).observe(cv);
+  new ResizeObserver(resize).observe(cv);
+  new MutationObserver(() => draw()).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  serve();
+  show('Beach volleyball', 'You vs the computer, first to 7.<br><kbd>←</kbd> <kbd>→</kbd> to move, <kbd>↑</kbd> or <kbd>Space</kbd> to jump.', 'Play');
+})();
+
 // Phone menu
 (() => {
   const btn = document.getElementById('menuBtn');
