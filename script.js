@@ -781,6 +781,162 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   if (saved === '1') set(true);
 })();
 
+// Spot the phish: six emails, phish or legit? Then the red flags light up with why.
+(() => {
+  const game = document.getElementById('phishGame');
+  if (!game) return;
+  const F = (n, html) => '<span class="flag" data-n="' + n + '">' + html + '</span>';
+  const L = (url, html) => '<a class="ph-link" href="#" data-url="' + url + '">' + html + '</a>';
+
+  const emails = [
+    { phish: true, name: 'IT Service Desk', addr: F(1, 'it-support@acme-helpdesk.net'), time: '8:02 AM',
+      subject: F(2, 'URGENT: Your password expires in 2 hours'),
+      body: '<p>' + F(3, 'Dear user,') + '</p><p>Our records show your Acme password expires today. To avoid losing access to email and files, confirm your current password now.</p><p>' + L('http://acme-sso.account-verify.net/login.php', F(4, 'https://login.acme.com/reset')) + '</p><p>IT Service Desk</p>',
+      notes: ['The sender is acme-helpdesk.net, not acme.com. Anyone can register a look-alike domain.',
+              'Countdown pressure. Real IT teams give days of notice, not hours.',
+              'Generic greeting. Your own IT team knows your name.',
+              'The link text says login.acme.com, but hovering shows it really goes to acme-sso.account-verify.net.'] },
+    { phish: false, name: 'Jordan Lee', addr: 'jordan.lee@acme.com', time: '9:15 AM',
+      subject: "Notes from Tuesday's sprint review",
+      body: '<p>Hi all,</p><p>Thanks for the good discussion yesterday. I put the notes and action items in the team folder: ' + L('https://docs.acme.com/team/sprint-14', 'Sprint 14 notes') + '.</p><p>Shout if I missed anything.<br>Jordan</p>',
+      notes: ['Sent from an acme.com address by someone on your team.',
+              'Hover the link: it goes to docs.acme.com, the same place it says.',
+              'No pressure, and no ask for passwords, money or secrecy.'] },
+    { phish: true, name: 'Parcel Delivery', addr: F(1, 'notice@parcel-redelivery.info'), time: '10:41 AM',
+      subject: 'We tried to deliver your package',
+      body: '<p>We were unable to deliver your parcel today because the address was incomplete.</p><p>' + F(2, 'A redelivery fee of $1.99 is required') + ' to schedule a new attempt.</p><p>' + L('https://bit.ly/3xR8pQz', F(3, 'Schedule redelivery')) + '</p><p>' + F(4, 'Unpaid parcels are returned to sender after 24 hours.') + '</p>',
+      notes: ['A random domain with no tie to any carrier you actually use.',
+              "The tiny fee is a trick. They don't want $1.99, they want your card number.",
+              'Hover shows a link shortener hiding where it really goes.',
+              'Another deadline, so you act before you think.'] },
+    { phish: true, name: 'Sarah Chen', addr: F(1, 'sarah.chen.ceo@gmail.com'), time: '11:07 AM',
+      subject: 'Quick favor',
+      body: '<p>Are you at your desk? ' + F(2, 'I need you to handle something for me quickly.') + "</p><p>I'm stuck in back-to-back meetings. Please " + F(3, 'buy five $200 gift cards') + " for a client thank-you and send me the codes. I'll pay you back today.</p><p>" + F(4, "Keep this between us for now, it's a surprise.") + '</p><p>Sent from my iPhone</p>',
+      notes: ['Your CEO emailing from a personal Gmail account is a classic impersonation move.',
+              'Rushed and vague, so you start helping before asking questions.',
+              'Gift cards are basically untraceable cash. No real exec asks for them over email.',
+              "Asking for secrecy stops you from checking with anyone."] },
+    { phish: false, name: 'Acme HR', addr: 'hr@acme.com', time: '12:30 PM',
+      subject: 'Reminder: benefits open enrollment closes Nov 30',
+      body: "<p>Hi everyone,</p><p>Open enrollment for 2027 benefits runs through November 30. If you're keeping your current plan, you don't need to do anything.</p><p>To review or change plans, sign in through the usual employee portal at " + L('https://acme.com/benefits', 'acme.com/benefits') + '.</p><p>Questions? Stop by HR on the 3rd floor or reply to this email.</p>',
+      notes: ['A real acme.com sender, and the link really goes to acme.com.',
+              "There's a deadline, but it's weeks away and nothing bad happens if you ignore it.",
+              'It points you to the portal you already use and offers an in-person option.'] },
+    { phish: true, name: 'Payroll Team', addr: F(1, 'payroll@acme-hr.com'), time: '1:48 PM',
+      subject: F(2, 'Confidential: 2027 bonus structure'),
+      body: '<p>Hello,</p><p>Attached are the updated bonus and salary adjustments for your department. ' + F(3, 'This document is confidential and should not be forwarded.') + '</p><p>You will need to ' + F(4, 'sign in with your Acme email and password to view it') + '.</p>',
+      attach: F(5, 'Bonus_Structure_2027.html'),
+      notes: ['acme-hr.com is not acme.com. Close enough to fool a quick glance.',
+              'Money and secrets are bait. Everyone wants to peek at bonuses.',
+              '"Don\'t forward this" keeps you from asking anyone if it\'s real.',
+              'Needing your password to open a document is a huge red flag.',
+              'An .html attachment usually opens a fake login page right in your browser.'] },
+    { phish: true, name: 'Acme IT', addr: 'it@' + F(1, 'acrne.com'), time: '2:20 PM',
+      subject: 'New VPN client required by Friday',
+      body: "<p>Hi,</p><p>We're rolling out a new VPN client for remote access. " + F(2, 'Please install the attached update') + ' before Friday or remote access will stop working.</p><p>Thanks,<br>Acme IT</p>',
+      attach: F(3, 'AcmeVPN_Update.zip'),
+      notes: ['Look closely: acrne.com. An "r" next to an "n" looks like an "m" in most fonts.',
+              'IT pushes software through managed tools, not email attachments.',
+              'A zipped installer sent by email is one of the most common ways malware gets in.'] },
+    { phish: false, name: 'Acme Expenses', addr: 'expenses@acme.com', time: '3:05 PM',
+      subject: 'Your expense report #4471 was approved',
+      body: '<p>Your expense report for "Client visit, Pittsburgh" ($182.40) was approved by your manager.</p><p>Reimbursement will be included in your next paycheck. You can view the details any time in ' + L('https://acme.com/expenses/4471', 'Expenses') + '.</p>',
+      notes: ['It matches something you actually did: you submitted this report.',
+              'Sent from acme.com and the link stays on acme.com.',
+              "It doesn't ask you to do anything at all. It's just letting you know."] },
+  ];
+
+  const ROUNDS = 6;
+  let deck = [], i = 0, score = 0;
+  const shuffle = (a) => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  const newDeck = () => {
+    const legit = shuffle(emails.filter((e) => !e.phish)).slice(0, 2);
+    const phish = shuffle(emails.filter((e) => e.phish)).slice(0, ROUNDS - 2);
+    return shuffle(legit.concat(phish));
+  };
+
+  const render = () => {
+    const e = deck[i];
+    game.innerHTML =
+      '<div class="ph-bar"><span>Email <b>' + (i + 1) + '</b> of ' + ROUNDS + '</span><span>Score <b>' + score + '</b></span></div>' +
+      '<article class="ph-mail">' +
+        '<header class="ph-head">' +
+          '<span class="ph-avatar" aria-hidden="true">' + e.name.charAt(0) + '</span>' +
+          '<div class="ph-from"><strong>' + e.name + '</strong><span>&lt;' + e.addr + '&gt;</span><small>to me</small></div>' +
+          '<time>' + e.time + '</time>' +
+        '</header>' +
+        '<h4 class="ph-subject">' + e.subject + '</h4>' +
+        '<div class="ph-body">' + e.body + '</div>' +
+        (e.attach ? '<p class="ph-attach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>' + e.attach + '</p>' : '') +
+        '<p class="ph-status" aria-live="polite">Tip: hover a link to see where it really goes</p>' +
+      '</article>' +
+      '<div class="ph-actions">' +
+        '<button class="ph-btn is-phish" type="button" data-pick="phish">🚩 Phish</button>' +
+        '<button class="ph-btn is-legit" type="button" data-pick="legit">✓ Legit</button>' +
+      '</div>';
+  };
+
+  const reveal = (pick) => {
+    const e = deck[i];
+    const right = (pick === 'phish') === e.phish;
+    if (right) score++;
+    game.querySelector('.ph-bar span:last-child b').textContent = score;
+    game.querySelector('.ph-mail').classList.add('revealed', e.phish ? 'is-phish' : 'is-legit');
+    const last = i === ROUNDS - 1;
+    const notes = e.notes.map((n, k) => '<li' + (e.phish ? ' data-n="' + (k + 1) + '"' : '') + '>' + n + '</li>').join('');
+    game.querySelector('.ph-actions').outerHTML =
+      '<div class="ph-result ' + (right ? 'good' : 'bad') + '">' +
+        '<p class="ph-verdict">' + (right ? 'Nice catch. ' : 'Not quite. ') + '<span>' + (e.phish ? "It's a phish." : "It's legit.") + '</span></p>' +
+        '<ol class="ph-notes' + (e.phish ? '' : ' is-ok') + '">' + notes + '</ol>' +
+        '<button class="ph-btn ph-next" type="button" data-next>' + (last ? 'See my score →' : 'Next email →') + '</button>' +
+      '</div>';
+    game.querySelector('[data-next]').focus({ preventScroll: true });
+  };
+
+  const finish = () => {
+    const msg = score === ROUNDS ? "Perfect score. Nothing's getting past you."
+      : score >= ROUNDS - 2 ? 'Sharp eye. A couple slipped by, but the phishers would struggle.'
+      : score >= 2 ? 'The phishers would like a word. Hover first, click later.'
+      : 'Your inbox is in danger. Maybe give it another go?';
+    game.innerHTML =
+      '<div class="ph-end">' +
+        '<p class="ph-score"><b>' + score + '</b>/' + ROUNDS + '</p>' +
+        '<p class="ph-msg">' + msg + '</p>' +
+        '<p class="ph-fact">Most breaches still start with someone clicking. That\'s the part of security I test for a living.</p>' +
+        '<button class="ph-btn ph-next" type="button" data-restart>Play again ↻</button>' +
+      '</div>';
+  };
+
+  const start = () => { deck = newDeck(); i = 0; score = 0; render(); };
+
+  game.addEventListener('click', (ev) => {
+    const link = ev.target.closest('.ph-link');
+    if (link) {
+      ev.preventDefault();
+      const st = game.querySelector('.ph-status');
+      if (st) st.innerHTML = 'Good thing this is a demo. Hover before you click: <code>' + link.dataset.url + '</code>';
+      return;
+    }
+    const pick = ev.target.closest('[data-pick]');
+    if (pick) return reveal(pick.dataset.pick);
+    if (ev.target.closest('[data-next]')) {
+      if (i === ROUNDS - 1) finish(); else { i++; render(); }
+      game.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
+    }
+    if (ev.target.closest('[data-restart]')) start();
+  });
+  const showUrl = (ev) => {
+    const link = ev.target.closest('.ph-link');
+    const st = game.querySelector('.ph-status');
+    if (link && st) st.innerHTML = '<span>Goes to</span> <code>' + link.dataset.url + '</code>';
+  };
+  game.addEventListener('mouseover', showUrl);
+  game.addEventListener('focusin', showUrl);
+
+  start();
+})();
+
 // Phone menu
 (() => {
   const btn = document.getElementById('menuBtn');
