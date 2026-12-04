@@ -46,8 +46,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
 (() => {
   const canvas = document.getElementById('bg');
   const ctx = canvas.getContext('2d');
-  const hudX = document.getElementById('hudX');
-  const hudY = document.getElementById('hudY');
   const ROW = 30;      // space between lines
   const STEP = 14;     // horizontal sample spacing
   const RADIUS = 220;  // cursor reach
@@ -156,8 +154,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
     mouse.tx = e.clientX;
     mouse.ty = e.clientY;
     mouse.active = true;
-    hudX.textContent = String(Math.round(e.clientX)).padStart(4, '0');
-    hudY.textContent = String(Math.round(e.clientY + window.scrollY)).padStart(4, '0');
   });
   document.addEventListener('mouseleave', () => {
     mouse.tx = mouse.ty = mouse.x = mouse.y = -9999;
@@ -174,7 +170,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   if (!('IntersectionObserver' in window)) return;
 
   const targets = document.querySelectorAll(
-    '.hero-text, .portrait, .stats, .section-label, .section-body > *, .xp-item, .class-grid li, .project'
+    '.hero-text, .portrait, .section-label, .section-body > *, .xp-item, .skill-card, .class-grid li, .project'
   );
   targets.forEach((el) => {
     el.classList.add('reveal');
@@ -220,31 +216,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   targets.forEach((el) => io.observe(el));
-})();
-
-// Tech stack rows: loop the icons sideways (without JS they just wrap)
-(() => {
-  document.querySelectorAll('.stack-row').forEach((row) => {
-    const items = Array.from(row.children);
-    const track = document.createElement('div');
-    track.className = 'stack-track';
-    items.forEach((li) => track.appendChild(li));
-    row.appendChild(track);
-    row.classList.add('marquee');
-
-    const addCopy = () => items.forEach((li) => {
-      const copy = li.cloneNode(true);
-      copy.setAttribute('aria-hidden', 'true');
-      track.appendChild(copy);
-    });
-    // The animation slides the track by half its width, so the track is built from an
-    // even number of copies, and each half must be wider than the screen to hide the seam.
-    let copies = 1;
-    addCopy(); copies++;
-    while (track.scrollWidth / 2 < row.clientWidth && copies < 8) { addCopy(); addCopy(); copies += 2; }
-    // Same speed for every row, whatever its length (about 2.5s per tile)
-    track.style.setProperty('--dur', items.length * (copies / 2) * 2.5 + 's');
-  });
 })();
 
 // Header name: decodes from random characters on load and on hover
