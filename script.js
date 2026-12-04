@@ -168,7 +168,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   if (!('IntersectionObserver' in window)) return;
 
   const targets = document.querySelectorAll(
-    '.hero-text, .portrait, .section-label, .section-body > *, .xp-item, .skill-card, .class-grid li, .project'
+    '.hero-text, .section-label, .section-body > *, .xp-item, .skill-card, .class-grid li, .project'
   );
   targets.forEach((el) => {
     el.classList.add('reveal');
@@ -311,6 +311,475 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
     el.style.transform = '';
   });
 });
+
+// Putting green: every hole is a new random course. Pull back anywhere on the green, let go to putt.
+(() => {
+  const box = document.getElementById('putt');
+  if (!box) return;
+  const cv = box.querySelector('canvas');
+  const ctx = cv.getContext('2d');
+  const holeEl = document.getElementById('puttHole');
+  const nameEl = document.getElementById('puttName');
+  const parEl = document.getElementById('puttPar');
+  const strokesEl = document.getElementById('puttStrokes');
+  const msgEl = document.getElementById('puttMsg');
+  const R = 7, CUP = 11;
+  let W = 0, H = 0, dpr = 1;
+  // ball and cup live in pixels; the course (obstacles) lives in fractions of the green
+  let ball = { x: 0, y: 0, vx: 0, vy: 0, s: 1 }, from = { x: 0, y: 0 }, hole = { x: 0, y: 0 };
+  let obs = [], par = 2, lastCourse = -1;
+  let holeNo = 1, strokes = 0, aim = null, state = 'ready', visible = false, raf = 0, last = 0, t = 0, msgTimer = 0;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const coin = () => Math.random() < 0.5;
+
+  // Course templates. Each returns a tee, a cup and obstacles, laid out left to right
+  // (some get mirrored), with random positions so no two holes play the same.
+  const courses = [
+    { name: 'Straight Shot', par: 2, make: () => ({
+      tee: [0.08, rnd(0.3, 0.7)], cup: [rnd(0.78, 0.9), rnd(0.25, 0.75)],
+      obs: [{ type: 'sand', x: rnd(0.4, 0.6), y: rnd(0.25, 0.75), rx: 0.07, ry: 0.24, rot: rnd(-0.5, 0.5) }] }) },
+    { name: 'The Pond', par: 2, make: () => {
+      const top = coin();
+      return { tee: [0.08, top ? 0.75 : 0.25], cup: [rnd(0.82, 0.9), rnd(0.3, 0.7)],
+        obs: [{ type: 'water', x: rnd(0.42, 0.55), y: top ? 0.28 : 0.72, rx: 0.12, ry: 0.36, rot: rnd(-0.3, 0.3) },
+              { type: 'sand', x: 0.7, y: rnd(0.2, 0.8), rx: 0.04, ry: 0.16, rot: 0 }] }; } },
+    { name: 'The Wall', par: 3, make: () => {
+      const gapTop = coin();
+      return { tee: [0.08, rnd(0.3, 0.7)], cup: [rnd(0.75, 0.9), rnd(0.3, 0.7)],
+        obs: [{ type: 'wall', x: rnd(0.42, 0.55), y: gapTop ? 0.4 : 0, w: 0.016, h: 0.6 }] }; } },
+    { name: 'Zig Zag', par: 3, make: () => {
+      const up = coin();
+      return { tee: [0.07, 0.5], cup: [0.9, rnd(0.3, 0.7)],
+        obs: [{ type: 'wall', x: 0.32, y: up ? 0 : 0.42, w: 0.016, h: 0.58 },
+              { type: 'wall', x: 0.62, y: up ? 0.42 : 0, w: 0.016, h: 0.58 }] }; } },
+    { name: 'Dogleg', par: 3, make: () => {
+      const top = coin();
+      return { tee: [0.08, top ? 0.8 : 0.2], cup: [0.88, top ? 0.22 : 0.78],
+        obs: [{ type: 'wall', x: rnd(0.18, 0.28), y: 0.47, w: 0.52, h: 0.06 },
+              { type: 'sand', x: 0.9, y: top ? 0.75 : 0.25, rx: 0.05, ry: 0.18, rot: 0 }] }; } },
+    { name: 'The Narrows', par: 2, make: () => {
+      const mid = rnd(0.42, 0.58);
+      return { tee: [0.08, rnd(0.3, 0.7)], cup: [rnd(0.8, 0.9), rnd(0.3, 0.7)],
+        obs: [{ type: 'water', x: 0.5, y: mid - 0.46, rx: 0.13, ry: 0.36, rot: 0 },
+              { type: 'water', x: 0.5, y: mid + 0.46, rx: 0.13, ry: 0.36, rot: 0 }] }; } },
+    { name: 'Pinball', par: 2, make: () => {
+      const o = [];
+      for (let i = 0; i < 6; i++) o.push({ type: 'wall', x: rnd(0.24, 0.72), y: rnd(0.06, 0.82), w: 0.12 * H / W, h: 0.12 });
+      return { tee: [0.08, rnd(0.3, 0.7)], cup: [rnd(0.82, 0.9), rnd(0.25, 0.75)], obs: o }; } },
+    { name: 'Beach Day', par: 2, make: () => ({
+      tee: [0.08, rnd(0.3, 0.7)], cup: [rnd(0.8, 0.9), rnd(0.25, 0.75)],
+      obs: [0.3, 0.5, 0.68].map((x) => ({ type: 'sand', x: x + rnd(-0.04, 0.04), y: rnd(0.15, 0.85), rx: 0.05, ry: 0.2, rot: rnd(-0.8, 0.8) })) }) },
+    { name: 'Moat', par: 3, make: () => {
+      const cx = rnd(0.72, 0.8), cy = rnd(0.35, 0.65), side = coin();
+      return { tee: [0.08, rnd(0.3, 0.7)], cup: [cx, cy],
+        obs: [{ type: 'water', x: cx - 0.1, y: cy, rx: 0.025, ry: 0.32, rot: 0 },
+              { type: 'wall', x: cx - 0.02, y: side ? cy - 0.36 : cy + 0.3, w: 0.1, h: 0.05 },
+              { type: 'sand', x: 0.42, y: rnd(0.2, 0.8), rx: 0.06, ry: 0.2, rot: rnd(-0.5, 0.5) }] }; } },
+  ];
+
+  // how far a point (px) is inside an obstacle; > 0 means overlapping
+  const overlap = (o, x, y, pad) => {
+    if (o.type === 'wall') {
+      const cx = Math.max(o.x * W, Math.min(x, (o.x + o.w) * W));
+      const cy = Math.max(o.y * H, Math.min(y, (o.y + o.h) * H));
+      return pad - Math.hypot(x - cx, y - cy);
+    }
+    const c = Math.cos(-o.rot), s = Math.sin(-o.rot);
+    const dx = x - o.x * W, dy = y - o.y * H;
+    const lx = (dx * c - dy * s) / (o.rx * W + pad), ly = (dx * s + dy * c) / (o.ry * H + pad);
+    return 1 - Math.hypot(lx, ly);
+  };
+  const newHole = () => {
+    let i;
+    do { i = Math.floor(Math.random() * courses.length); } while (i === lastCourse);
+    lastCourse = i;
+    const course = courses[i], flip = coin();
+    for (let tries = 0; tries < 30; tries++) {
+      const c = course.make();
+      if (flip) {
+        c.tee[0] = 1 - c.tee[0]; c.cup[0] = 1 - c.cup[0];
+        c.obs.forEach((o) => { o.x = o.type === 'wall' ? 1 - o.x - o.w : 1 - o.x; if (o.rot) o.rot = -o.rot; });
+      }
+      obs = c.obs;
+      ball = { x: c.tee[0] * W, y: c.tee[1] * H, vx: 0, vy: 0, s: 1 };
+      hole = { x: c.cup[0] * W, y: c.cup[1] * H };
+      if (!obs.some((o) => overlap(o, ball.x, ball.y, R + 12) > 0 || overlap(o, hole.x, hole.y, CUP + 12) > 0)) break;
+    }
+    // last resort: drop anything still sitting on the tee or cup
+    obs = obs.filter((o) => overlap(o, ball.x, ball.y, R + 12) <= 0 && overlap(o, hole.x, hole.y, CUP + 12) <= 0);
+    par = course.par;
+    nameEl.textContent = course.name;
+    updateHud();
+  };
+  const resize = () => {
+    const r = cv.getBoundingClientRect();
+    const oldW = W, oldH = H;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = W * dpr; cv.height = H * dpr;
+    if (!oldW) newHole();
+    else {
+      const sx = W / oldW, sy = H / oldH;
+      ball.x *= sx; ball.y *= sy; hole.x *= sx; hole.y *= sy; from.x *= sx; from.y *= sy;
+    }
+    draw();
+  };
+  const say = (text, ms) => {
+    msgEl.textContent = text;
+    msgEl.classList.add('show');
+    clearTimeout(msgTimer);
+    if (ms) msgTimer = setTimeout(() => msgEl.classList.remove('show'), ms);
+  };
+  const updateHud = () => { holeEl.textContent = holeNo; parEl.textContent = par; strokesEl.textContent = strokes; };
+  const verdict = (n) => {
+    if (n === 1) return 'Hole in one!';
+    const d = n - par;
+    return d <= -1 ? 'Birdie!' : d === 0 ? 'Par. Solid.' : d === 1 ? 'Bogey. It happens.' : d === 2 ? 'Double bogey…' : 'Got there eventually.';
+  };
+
+  const collide = () => {
+    let surface = 1;
+    for (const o of obs) {
+      if (o.type === 'wall') {
+        const x0 = o.x * W, y0 = o.y * H, x1 = x0 + o.w * W, y1 = y0 + o.h * H;
+        const cx = Math.max(x0, Math.min(ball.x, x1)), cy = Math.max(y0, Math.min(ball.y, y1));
+        let nx = ball.x - cx, ny = ball.y - cy, d = Math.hypot(nx, ny);
+        if (d >= R) continue;
+        if (d === 0) { // centre ended up inside: push out the nearest side
+          const m = [ball.x - x0, x1 - ball.x, ball.y - y0, y1 - ball.y], k = m.indexOf(Math.min(...m));
+          nx = [-1, 1, 0, 0][k]; ny = [0, 0, -1, 1][k]; d = 0;
+          ball.x = k === 0 ? x0 - R : k === 1 ? x1 + R : ball.x;
+          ball.y = k === 2 ? y0 - R : k === 3 ? y1 + R : ball.y;
+        } else {
+          nx /= d; ny /= d;
+          ball.x = cx + nx * R; ball.y = cy + ny * R;
+        }
+        const dot = ball.vx * nx + ball.vy * ny;
+        if (dot < 0) { ball.vx -= 1.75 * dot * nx; ball.vy -= 1.75 * dot * ny; }
+      } else if (overlap(o, ball.x, ball.y, 0) > 0) {
+        if (o.type === 'water') return 'water';
+        surface = 0.86;
+      }
+    }
+    return surface;
+  };
+
+  const step = (k) => {
+    if (state === 'sinking' || state === 'splash') {
+      if (state === 'sinking') { ball.x += (hole.x - ball.x) * 0.3 * k; ball.y += (hole.y - ball.y) * 0.3 * k; }
+      ball.s = Math.max(0, ball.s - 0.08 * k);
+      if (ball.s > 0) return;
+      if (state === 'sinking') {
+        state = 'holed';
+        say(verdict(strokes), 0);
+        setTimeout(() => { holeNo++; strokes = 0; newHole(); state = 'ready'; msgEl.classList.remove('show'); }, 1800);
+      } else {
+        state = 'wait';
+        setTimeout(() => { ball = { x: from.x, y: from.y, vx: 0, vy: 0, s: 1 }; state = 'ready'; }, 700);
+      }
+      return;
+    }
+    if (state !== 'rolling') return;
+    // small sub-steps so a fast ball can't skip through a thin wall
+    const n = Math.max(1, Math.ceil(Math.hypot(ball.vx, ball.vy) * k / 3));
+    let surface = 1;
+    for (let i = 0; i < n; i++) {
+      ball.x += ball.vx * k / n; ball.y += ball.vy * k / n;
+      if (ball.x < R) { ball.x = R; ball.vx = Math.abs(ball.vx) * 0.7; }
+      if (ball.x > W - R) { ball.x = W - R; ball.vx = -Math.abs(ball.vx) * 0.7; }
+      if (ball.y < R) { ball.y = R; ball.vy = Math.abs(ball.vy) * 0.7; }
+      if (ball.y > H - R) { ball.y = H - R; ball.vy = -Math.abs(ball.vy) * 0.7; }
+      surface = collide();
+      if (surface === 'water') {
+        strokes++; updateHud();
+        state = 'splash'; ball.vx = ball.vy = 0;
+        say('Splash! +1 stroke', 1300);
+        return;
+      }
+    }
+    const f = Math.pow(surface < 1 ? 0.86 : 0.984, k);
+    ball.vx *= f; ball.vy *= f;
+    const dx = hole.x - ball.x, dy = hole.y - ball.y, d = Math.hypot(dx, dy);
+    const sp = Math.hypot(ball.vx, ball.vy);
+    if (d < CUP) {
+      if (sp < 7) { state = 'sinking'; return; }
+      // too fast: it lips out and gets knocked off line
+      ball.vx = ball.vx * 0.75 - dy / d * sp * 0.25;
+      ball.vy = ball.vy * 0.75 + dx / d * sp * 0.25;
+    } else if (d < CUP + 10 && sp < 2.5) {
+      ball.vx += dx / d * 0.25 * k; ball.vy += dy / d * 0.25 * k;
+    }
+    if (sp < 0.06) {
+      ball.vx = ball.vy = 0; state = 'ready';
+      if (strokes >= par + 4) say('Take a breath. Try again.', 1600);
+    }
+  };
+
+  const draw = () => {
+    const light = root.dataset.theme === 'light';
+    const accent = getComputedStyle(root).getPropertyValue('--accent').trim();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // mowing stripes
+    const band = 46;
+    for (let x = 0, i = 0; x < W; x += band, i++) {
+      ctx.fillStyle = light ? (i % 2 ? '#5aa364' : '#4f9858') : (i % 2 ? '#24573a' : '#1f4e33');
+      ctx.fillRect(x, 0, band, H);
+    }
+    // hazards first, walls on top
+    for (const o of obs) {
+      if (o.type === 'wall') continue;
+      ctx.save();
+      ctx.translate(o.x * W, o.y * H); ctx.rotate(o.rot || 0);
+      ctx.beginPath(); ctx.ellipse(0, 0, o.rx * W, o.ry * H, 0, 0, Math.PI * 2);
+      if (o.type === 'sand') {
+        ctx.fillStyle = light ? '#e6d4a1' : '#c9b37a'; ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2; ctx.stroke();
+      } else {
+        ctx.fillStyle = light ? '#3b8fd0' : '#1d5f93'; ctx.fill();
+        ctx.strokeStyle = light ? 'rgba(255,255,255,0.55)' : 'rgba(150,205,240,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+        // a couple of drifting ripples
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.5;
+        for (let j = 0; j < 2; j++) {
+          const p = ((t / 2400 + j * 0.5) % 1);
+          ctx.globalAlpha = 1 - p;
+          ctx.beginPath(); ctx.ellipse(0, 0, o.rx * W * p * 0.8, o.ry * H * p * 0.8, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+    }
+    for (const o of obs) {
+      if (o.type !== 'wall') continue;
+      const x = o.x * W, y = o.y * H, w = o.w * W, h = o.h * H;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x + 3, y + 4, w, h);
+      ctx.fillStyle = light ? '#9a7349' : '#7a5a39'; ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(x, y, w, Math.min(3, h));
+    }
+    // cup
+    ctx.fillStyle = '#0d1f14';
+    ctx.beginPath(); ctx.arc(hole.x, hole.y, CUP, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // aim guide
+    if (aim && state === 'ready') {
+      const px = aim.sx - aim.x, py = aim.sy - aim.y, len = Math.hypot(px, py);
+      const pow = Math.min(len, 140) / 140;
+      if (len > 4) {
+        const ux = px / len, uy = py / len;
+        ctx.setLineDash([4, 6]); ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(ball.x + ux * 12, ball.y + uy * 12);
+        ctx.lineTo(ball.x + ux * (14 + pow * 110), ball.y + uy * (14 + pow * 110)); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = accent; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ball.x, ball.y, R + 6, -Math.PI / 2, -Math.PI / 2 + pow * Math.PI * 2); ctx.stroke();
+      }
+    }
+    // ball
+    if (ball.s > 0) {
+      const r = R * ball.s;
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath(); ctx.ellipse(ball.x + 2, ball.y + 3, r, r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fbfbf8';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    // flag (lifted out while the ball drops)
+    const lift = state === 'sinking' || state === 'holed' ? 14 : 0;
+    const top = hole.y - 58 - lift;
+    ctx.strokeStyle = light ? '#f4f4f0' : '#e8e8e4'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(hole.x, hole.y - lift); ctx.lineTo(hole.x, top); ctx.stroke();
+    const wave = Math.sin(t / 260) * 3;
+    ctx.fillStyle = accent;
+    ctx.beginPath(); ctx.moveTo(hole.x + 1, top);
+    ctx.quadraticCurveTo(hole.x + 13, top + 4 + wave, hole.x + 26, top + 8 + wave * 0.5);
+    ctx.quadraticCurveTo(hole.x + 13, top + 12 + wave, hole.x + 1, top + 17);
+    ctx.fill();
+    // first-time hint
+    if (holeNo === 1 && strokes === 0 && !aim) {
+      ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = '500 13px Geist, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Pull back anywhere on the green, let go to putt', W / 2, H - 14);
+    }
+  };
+
+  const frame = (now) => {
+    const k = Math.min(3, (now - last) / 16.67); last = now; t = now;
+    step(k); draw();
+    raf = visible ? requestAnimationFrame(frame) : 0;
+  };
+  const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', (e) => {
+    if (state !== 'ready') return;
+    const p = pos(e);
+    aim = { sx: p.x, sy: p.y, x: p.x, y: p.y };
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', (e) => { if (aim) { const p = pos(e); aim.x = p.x; aim.y = p.y; } });
+  const release = () => {
+    if (!aim) return;
+    const px = aim.sx - aim.x, py = aim.sy - aim.y, len = Math.hypot(px, py);
+    aim = null;
+    if (len < 8 || state !== 'ready') return;
+    const pow = Math.min(len, 140) / 140, max = Math.max(12, Math.min(20, W / 45));
+    from = { x: ball.x, y: ball.y };
+    ball.vx = px / len * pow * max; ball.vy = py / len * pow * max;
+    strokes++; updateHud(); state = 'rolling';
+  };
+  cv.addEventListener('pointerup', release);
+  cv.addEventListener('pointercancel', () => { aim = null; });
+
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) start(); }).observe(cv);
+  new ResizeObserver(resize).observe(cv);
+})();
+
+// Snowboard mode: the cursor becomes a little snowboarder carving lines through falling snow
+(() => {
+  const btn = document.getElementById('snowToggle');
+  if (!btn || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cv = document.createElement('canvas');
+  cv.className = 'snow-layer';
+  cv.setAttribute('aria-hidden', 'true');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, raf = 0, on = false, last = 0;
+  let mx = 0, my = 0, rx = 0, ry = 0, seen = false, tilt = 0, face = 1;
+  const trail = [], puffs = [], flakes = [];
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+  };
+  const seed = () => {
+    flakes.length = 0;
+    if (calm) return;
+    const n = Math.round(Math.min(90, W * H / 16000));
+    for (let i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 1.8, v: 0.3 + Math.random() * 0.7, p: Math.random() * 6.28 });
+  };
+  const spray = (x, y, n, dir) => {
+    for (let i = 0; i < n; i++) {
+      const a = dir == null ? Math.random() * 6.28 : dir + (Math.random() - 0.5) * 1.2;
+      const s = 0.6 + Math.random() * 2.2;
+      puffs.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.8, life: 1, r: 1 + Math.random() * 1.8 });
+    }
+  };
+
+  const rider = (c, ink, accent) => {
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    // board
+    c.fillStyle = accent;
+    c.beginPath();
+    c.moveTo(-17, -3); c.quadraticCurveTo(-21, -3, -20, 1); c.quadraticCurveTo(-19, 3, -15, 3);
+    c.lineTo(15, 3); c.quadraticCurveTo(19, 3, 20, 1); c.quadraticCurveTo(21, -3, 17, -3); c.closePath();
+    c.fill();
+    // legs, body, arms
+    c.strokeStyle = ink; c.lineWidth = 2.6;
+    c.beginPath();
+    c.moveTo(-7, -3); c.lineTo(-8, -10); c.lineTo(-1, -15);
+    c.moveTo(7, -3); c.lineTo(5, -10); c.lineTo(-1, -15);
+    c.moveTo(-1, -15); c.lineTo(1, -25);
+    c.moveTo(0, -23); c.lineTo(-11, -19);
+    c.moveTo(0, -23); c.lineTo(12, -21);
+    c.stroke();
+    // head + beanie
+    c.fillStyle = ink;
+    c.beginPath(); c.arc(2, -30, 4.4, 0, Math.PI * 2); c.fill();
+    c.fillStyle = accent;
+    c.beginPath(); c.arc(2, -31, 4.6, Math.PI * 1.05, Math.PI * 1.95); c.fill();
+    c.beginPath(); c.arc(1, -36.5, 1.6, 0, Math.PI * 2); c.fill();
+  };
+
+  const frame = (now) => {
+    const k = Math.min(3, (now - last) / 16.67); last = now;
+    const cs = getComputedStyle(root);
+    const snow = cs.getPropertyValue('--snow').trim();
+    const ink = cs.getPropertyValue('--text').trim();
+    const accent = cs.getPropertyValue('--accent').trim();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = snow;
+    for (const f of flakes) {
+      f.y += f.v * k; f.p += 0.02 * k; f.x += Math.sin(f.p) * 0.3 * k;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      ctx.globalAlpha = 0.35 + f.r * 0.2;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (!seen) { raf = requestAnimationFrame(frame); return; }
+
+    // the rider eases toward the pointer, so turns feel like carving
+    const px = rx, py = ry;
+    rx += (mx - rx) * Math.min(1, 0.35 * k); ry += (my - ry) * Math.min(1, 0.35 * k);
+    const vx = rx - px, vy = ry - py, sp = Math.hypot(vx, vy);
+    if (Math.abs(vx) > 1.2) face = vx > 0 ? 1 : -1;
+    const want = sp > 0.5 ? Math.max(-0.6, Math.min(0.6, Math.atan2(vy, Math.abs(vx)) * 0.7)) : 0;
+    tilt += (want - tilt) * Math.min(1, 0.15 * k);
+    if (sp > 0.8) trail.push({ x: rx, y: ry + 2, t: now });
+    if (sp > 9 && Math.random() < 0.6) spray(rx - face * 16, ry, 2, face > 0 ? Math.PI : 0);
+    while (trail.length && now - trail[0].t > 1400) trail.shift();
+
+    // carve line
+    ctx.strokeStyle = snow; ctx.lineCap = 'round';
+    for (let i = 1; i < trail.length; i++) {
+      const a = 1 - (now - trail[i].t) / 1400;
+      ctx.globalAlpha = a * 0.75; ctx.lineWidth = 1 + a * 3;
+      ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke();
+    }
+    // spray
+    ctx.fillStyle = snow;
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i];
+      p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.08 * k; p.life -= 0.03 * k;
+      if (p.life <= 0) { puffs.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.save();
+    ctx.translate(rx, ry); ctx.rotate(tilt * face); ctx.scale(face, 1);
+    rider(ctx, ink, accent);
+    ctx.restore();
+    raf = requestAnimationFrame(frame);
+  };
+
+  const move = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    mx = e.clientX; my = e.clientY;
+    if (!seen) { rx = mx; ry = my; seen = true; }
+  };
+  const leave = (e) => { if (!e.relatedTarget) { seen = false; trail.length = 0; } };
+  const click = (e) => spray(e.clientX, e.clientY, 16);
+
+  const set = (v) => {
+    on = v;
+    root.classList.toggle('snow-mode', on);
+    btn.setAttribute('aria-pressed', String(on));
+    try { localStorage.setItem('snow', on ? '1' : '0'); } catch (e) {}
+    if (on) {
+      document.body.appendChild(cv); resize(); seed();
+      addEventListener('pointermove', move, { passive: true });
+      addEventListener('pointerdown', click, { passive: true });
+      document.addEventListener('mouseout', leave);
+      addEventListener('resize', onResize);
+      last = performance.now(); raf = requestAnimationFrame(frame);
+    } else {
+      cancelAnimationFrame(raf); raf = 0; cv.remove();
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerdown', click);
+      document.removeEventListener('mouseout', leave);
+      removeEventListener('resize', onResize);
+      trail.length = puffs.length = 0; seen = false;
+    }
+  };
+  const onResize = () => { resize(); seed(); };
+  btn.hidden = false;
+  btn.addEventListener('click', () => set(!on));
+  let saved = null;
+  try { saved = localStorage.getItem('snow'); } catch (e) {}
+  if (saved === '1') set(true);
+})();
 
 // Phone menu
 (() => {
