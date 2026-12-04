@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=hud2">
+  <link rel="stylesheet" href="styles.css?v=fun3">
   <script>
     // Apply saved theme before paint to avoid a flash
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -36,6 +36,9 @@
         <a href="#contact">Contact</a>
       </nav>
       <div class="topbar-actions">
+        <button class="icon-btn" id="snowToggle" aria-label="Snowboard mode" aria-pressed="false" title="Snowboard mode" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.6 12 6.5l2.5-1.9M9.5 19.4 12 17.5l2.5 1.9M3.6 11l2.3 1.4-.3 2.9M20.4 13l-2.3-1.4.3-2.9M3.9 9.7l2.6.3 1-2.8M20.1 14.3l-2.6-.3-1 2.8"/></svg>
+        </button>
         <button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark mode">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg>
         </button>
@@ -75,9 +78,6 @@
           <button class="btn copy-email" type="button" data-email="sainimanvir05@gmail.com">sainimanvir05@gmail.com <span class="copy-hint">Copy</span></button>
         </div>
       </div>
-      <figure class="portrait">
-        <img src="images/headshot.jpg" alt="Manvir Saini" width="600" height="600">
-      </figure>
     </section>
 
     <!-- Giant scrolling name -->
@@ -103,6 +103,7 @@
           </div>
           <!-- To add a photo, copy one of the figures below, point src at the new image and change the caption -->
           <div class="otc-grid">
+            <figure class="otc-photo"><img src="images/headshot.jpg" alt="Headshot of me in a suit and tie" loading="lazy" style="object-position: 50% 35%"><figcaption>On the clock</figcaption></figure>
             <figure class="otc-photo"><img src="images/golf.jpg" alt="Me and a friend by the pin on a golf green" loading="lazy" style="object-position: 50% 45%"><figcaption>Golf</figcaption></figure>
             <figure class="otc-photo"><img src="images/snowboarding.webp" alt="Me and two friends with our snowboards at the bottom of a ski slope" loading="lazy" style="object-position: 50% 60%"><figcaption>Snowboarding</figcaption></figure>
           </div>
@@ -417,6 +418,18 @@
     </section>
   </main>
 
+  <!-- Putting green mini-game (drawn by script.js) -->
+  <section class="wrap putt" id="putt" aria-label="Putting green mini-game">
+    <div class="putt-head">
+      <h3>Before you go, <em>take a putt</em></h3>
+      <p class="putt-score"><span>Hole <b id="puttHole">1</b> <i id="puttName"></i></span><span>Par <b id="puttPar">2</b></span><span>Strokes <b id="puttStrokes">0</b></span></p>
+    </div>
+    <div class="putt-green">
+      <canvas aria-label="Putting green. Drag back from anywhere and release to hit the ball toward the flag."></canvas>
+      <p class="putt-msg" id="puttMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
   <footer class="wrap footer">
     <p class="footer-id"><strong>Manvir Saini</strong><span>Cybersecurity · Penn State ’27</span></p>
     <nav class="footer-links" aria-label="Elsewhere">
@@ -430,6 +443,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=hud2"></script>
+  <script src="script.js?v=fun3"></script>
 </body>
 </html>
