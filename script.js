@@ -21,7 +21,7 @@ const observer = new IntersectionObserver((entries) => {
     navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
   });
 }, { rootMargin: '-40% 0px -55% 0px' });
-['about', 'experience', 'projects', 'contact'].forEach((id) => observer.observe(document.getElementById(id)));
+['about', 'skills', 'experience', 'projects', 'contact'].forEach((id) => observer.observe(document.getElementById(id)));
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -206,6 +206,31 @@ document.getElementById('year').textContent = new Date().getFullYear();
     });
   }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
   targets.forEach((el) => io.observe(el));
+})();
+
+// Tech stack rows: loop the icons sideways (without JS they just wrap)
+(() => {
+  document.querySelectorAll('.stack-row').forEach((row) => {
+    const items = Array.from(row.children);
+    const track = document.createElement('div');
+    track.className = 'stack-track';
+    items.forEach((li) => track.appendChild(li));
+    row.appendChild(track);
+    row.classList.add('marquee');
+
+    const addCopy = () => items.forEach((li) => {
+      const copy = li.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      track.appendChild(copy);
+    });
+    // The animation slides the track by half its width, so the track is built from an
+    // even number of copies, and each half must be wider than the screen to hide the seam.
+    let copies = 1;
+    addCopy(); copies++;
+    while (track.scrollWidth / 2 < row.clientWidth && copies < 8) { addCopy(); addCopy(); copies += 2; }
+    // Same speed for every row, whatever its length (about 2.5s per tile)
+    track.style.setProperty('--dur', items.length * (copies / 2) * 2.5 + 's');
+  });
 })();
 
 // Phone menu
