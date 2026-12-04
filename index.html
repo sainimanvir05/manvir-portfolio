@@ -9,47 +9,54 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=skills5">
+  <link rel="stylesheet" href="styles.css?v=photo1">
   <script>
     // Apply saved theme before paint to avoid a flash
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    try { if (!sessionStorage.getItem('greeted')) document.documentElement.classList.add('is-loading'); } catch (e) {}
   </script>
 </head>
 <body>
+  <!-- Greeting loader (first visit only) -->
+  <div class="loader" id="loader" aria-hidden="true"><span class="loader-word">Hello</span></div>
+
   <!-- Interactive dot-matrix background (drawn by script.js) -->
   <canvas id="bg" aria-hidden="true"></canvas>
   <div class="hud" aria-hidden="true">
     <span>x <b id="hudX">0000</b></span>
     <span>y <b id="hudY">0000</b></span>
-    <span class="hud-hint">click to ping</span>
+    <span class="hud-hint">click to ripple</span>
   </div>
 
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a href="#top" class="logo">manvir<span>.</span>saini</a>
+      <a href="#top" class="logo" aria-label="Manvir Saini, back to top"><span class="logo-dot" aria-hidden="true"></span><span class="logo-name" data-text="Manvir Saini">Manvir Saini</span><span class="logo-caret" aria-hidden="true"></span></a>
       <nav class="nav" aria-label="Sections">
-        <a href="#about"><i>01</i>About</a>
-        <a href="#skills"><i>02</i>Skills</a>
-        <a href="#experience"><i>03</i>Experience</a>
-        <a href="#projects"><i>04</i>Projects</a>
-        <a href="#contact"><i>05</i>Contact</a>
+        <span class="nav-pill" aria-hidden="true"></span>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
       </nav>
       <div class="topbar-actions">
         <button class="icon-btn" id="themeToggle" aria-label="Toggle light and dark mode">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg>
         </button>
-        <a class="btn-sm" href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+        <a class="btn-sm" href="resume.pdf" target="_blank" rel="noopener" data-magnetic="0.25">Resume ↗</a>
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
         </button>
       </div>
     </div>
     <nav class="mobile-nav" id="mobileNav" aria-label="Sections" hidden>
-      <a href="#about"><i>01</i>About</a>
-      <a href="#skills"><i>02</i>Skills</a>
-      <a href="#experience"><i>03</i>Experience</a>
-      <a href="#projects"><i>04</i>Projects</a>
-      <a href="#contact"><i>05</i>Contact</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#experience">Experience</a>
+      <a href="#education">Education</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
       <a href="resume.pdf" target="_blank" rel="noopener"><i>↗</i>Resume</a>
     </nav>
   </header>
@@ -58,26 +65,32 @@
     <!-- Hero -->
     <section class="hero wrap">
       <div class="hero-text">
-        <p class="eyebrow">Cybersecurity Analytics &amp; Operations — Penn State IST ’27</p>
+        <p class="eyebrow"><img src="images/psu-shield.svg" alt="" width="14" height="16">Penn State IST</p>
         <h1>Manvir Saini</h1>
         <p class="lede">
-          I test the human side of security. Social engineering, OSINT and risk assessment —
-          finding where people and processes break before an attacker does.
+          I work on the people side of security. I've run phishing and phone tests
+          against real helpdesks, and I like digging through what's public about a
+          company to see what an attacker could use.
         </p>
-        <ul class="meta">
-          <li><span class="dot"></span>Open to internships &amp; full-time roles</li>
-          <li>Easton, PA · <span id="clock">--:--</span> ET</li>
-        </ul>
+        <p class="meta">
+          <span class="dot"></span>Open to internships and full-time roles<span class="meta-sep"></span><span>Easton, PA, where it's <span id="clock">--:--</span></span>
+        </p>
         <div class="hero-cta">
-          <a class="btn primary" href="#projects">See my work</a>
+          <a class="btn primary" href="#projects" data-magnetic>See my work</a>
           <button class="btn copy-email" type="button" data-email="sainimanvir05@gmail.com">sainimanvir05@gmail.com <span class="copy-hint">Copy</span></button>
         </div>
       </div>
       <figure class="portrait">
         <img src="images/headshot.jpg" alt="Manvir Saini" width="600" height="600">
-        <figcaption><span>fig.01</span><span>Manvir Saini</span></figcaption>
       </figure>
     </section>
+
+    <!-- Giant scrolling name -->
+    <div class="name-band" aria-hidden="true">
+      <div class="name-track">
+        <span>Manvir Saini <b class="dash">—</b></span><span class="outline">Cybersecurity <b class="dash">—</b></span><span>Social Engineering <b class="dash">—</b></span><span class="outline">OSINT <b class="dash">—</b></span>
+      </div>
+    </div>
 
     <!-- Stats -->
     <section class="wrap">
@@ -90,25 +103,42 @@
     </section>
 
     <!-- About -->
-    <section class="section wrap" id="about" data-num="01">
-      <h2 class="section-label"><i>01</i>About</h2>
+    <section class="section wrap" id="about">
+      <h2 class="section-label">About</h2>
       <div class="section-body">
-        <p class="big">
-          I'm a cybersecurity student at Penn State's College of IST. This past summer at CAI I ran vishing and
-          OSINT engagements against real helpdesks and built risk tools that clients now use.
+        <p class="about-lead">
+          I'm a cybersecurity student at Penn State's College of IST. <span>This past summer at CAI I ran
+          <b>vishing and OSINT engagements</b> against real helpdesks and built <b>risk tools that clients now use</b>.</span>
         </p>
-        <p>
-          Before security, I spent years in customer-facing jobs — which turns out to be useful when your job is
-          figuring out how people get talked into things. I also founded Easton's first Sikh Student Association
-          and now run the treasury for Penn State's Punjabi and Sikh Student Association. Off the clock: the gym,
-          golf, snowboarding, and knowing way too much about cars.
-        </p>
+
+        <div class="about-grid">
+          <div class="about-cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+            <h3>Background</h3>
+            <p>Years in customer-facing jobs taught me how people get talked into things — the heart of social engineering.</p>
+          </div>
+          <div class="about-cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.6c.8-.4 1.6-.6 2.5-.6 2.2 0 3.8 1.4 4.3 4"/></svg>
+            <h3>Community</h3>
+            <p>Founded Easton's first Sikh Student Association. Now I run the treasury for Penn State's Punjabi &amp; Sikh Student Association.</p>
+          </div>
+          <div class="about-cell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <h3>Off the clock</h3>
+            <ul class="chips">
+              <li>Gym</li>
+              <li>Golf</li>
+              <li>Snowboarding</li>
+              <li>Cars</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- Skills -->
-    <section class="section wrap" id="skills" data-num="02">
-      <h2 class="section-label"><i>02</i>Skills</h2>
+    <section class="section wrap" id="skills">
+      <h2 class="section-label">Skills</h2>
       <div class="section-body">
         <!-- Icon set for the tech stack (drawn once, used with <use href="#i-name">) -->
         <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -184,81 +214,158 @@
     </section>
 
     <!-- Experience -->
-    <section class="section wrap" id="experience" data-num="03">
-      <h2 class="section-label"><i>03</i>Experience</h2>
+    <section class="section wrap" id="experience">
+      <h2 class="section-label">Experience</h2>
       <div class="section-body">
-        <ol class="log">
-          <li>
-            <time>Aug — Dec 2026</time>
-            <div>
-              <h3>Learning Assistant, IST 230 <em class="badge">Latest</em><span>Penn State University · College of IST</span></h3>
-              <ul>
-                <li>Supported students in IST 230: Language, Logic &amp; Discrete Mathematics — a core IST course covering sets and functions, logic and Boolean algebra, combinatorics, graphs and trees, induction and recursion, and finite state machines.</li>
-                <li>Broke down abstract concepts one-on-one and in small groups, connecting them to real applications like public-key encryption, database queries and pattern matching.</li>
-                <li>Partnered with the instructor to prepare for class, lead in-class activities and tutor outside of class, flagging the topics students struggled with most.</li>
-              </ul>
+        <div class="xp-card">
+          <header class="stack-head">
+            <div class="stack-title">
+              <p>// Experience</p>
+              <h3>Where I've <em>worked</em></h3>
             </div>
-          </li>
-          <li>
-            <time>Jun — Jul 2026</time>
-            <div>
-              <h3>Cybersecurity Intern <span>CAI · Remote</span></h3>
-              <ul>
-                <li>Designed and led social engineering engagements — helpdesk vishing and OSINT recon — to test client exposure to human-layer attacks.</li>
-                <li>Built a security assessment checklist that was adopted as a core risk-evaluation tool.</li>
-                <li>Built a Business Impact Analysis application in Onspring for enterprise risk management.</li>
-              </ul>
-            </div>
-          </li>
-          <li>
-            <time>Dec 2025 — Now</time>
-            <div>
-              <h3>Director of Treasury <span>Punjabi &amp; Sikh Student Association · PSU</span></h3>
-              <p>Manage the budget, reimbursements and financial reporting; lead the treasurer chairs.</p>
-            </div>
-          </li>
-        </ol>
+            <span class="xp-span">2023 — Now</span>
+          </header>
 
-        <div class="edu">
-          <time>2023 — 2027</time>
-          <div>
-            <h3>B.S. Cybersecurity Analytics &amp; Operations <span>Penn State University · College of IST</span></h3>
-            <p>GPA 3.6</p>
-            <div class="coursework">
-              <div>
-                <h4>Relevant coursework</h4>
-                <ul>
-                  <li><code>CYBER 221</code>Overview of Information Security</li>
-                  <li><code>CYBER 262</code>Cyber Defense Studio</li>
-                  <li><code>CYBER 366</code>Malware Analytics</li>
-                  <li><code>IST 220</code>Networking &amp; Telecommunications</li>
-                  <li><code>IST 210</code>Organization of Data</li>
-                  <li><code>IST 242</code>Intermediate Object-Oriented App Development</li>
-                  <li><code>IST 230</code>Language, Logic &amp; Discrete Mathematics</li>
-                  <li><code>SRA 365</code>Statistics for Security &amp; Risk Analysis</li>
-                  <li><code>SRA 231</code>Decision Theory</li>
-                  <li><code>SRA 211</code>Threat of Terrorism &amp; Crime</li>
-                </ul>
+          <!--
+            One <li class="xp-item"> per role.
+            To add photos to a role, put the files in images/ and paste this inside its .xp-body:
+              <div class="xp-photos">
+                <figure><img src="images/your-photo.jpg" alt="What the photo shows" loading="lazy"><figcaption>Short caption</figcaption></figure>
               </div>
-              <div>
-                <h4>In progress · Fall 2026</h4>
-                <ul>
-                  <li><code>CYBER 342W</code>Cyber Incident Response</li>
-                  <li><code>CYBER 454</code>Cyber Forensics</li>
-                  <li><code>CYBER 362</code>Cyber Analytics Studio</li>
-                  <li><code>SRA 311</code>Risk Analysis</li>
-                  <li><code>IST 432</code>Legal Environment of IST</li>
+            One to three photos per role looks best.
+          -->
+          <ol class="xp-list">
+            <li class="xp-item is-latest">
+              <div class="xp-mark is-logo"><img src="images/psu-shield.svg" alt="Penn State" width="26" height="29"></div>
+              <div class="xp-body">
+                <div class="xp-top">
+                  <div>
+                    <h3>Learning Assistant, IST 230 <em class="badge">Latest</em></h3>
+                    <p class="xp-org">Penn State University · College of IST</p>
+                  </div>
+                  <time>Aug — Dec 2026</time>
+                </div>
+                <ul class="xp-points">
+                  <li>Supported students in IST 230: Language, Logic &amp; Discrete Mathematics — a core IST course covering sets and functions, logic and Boolean algebra, combinatorics, graphs and trees, induction and recursion, and finite state machines.</li>
+                  <li>Broke down abstract concepts one-on-one and in small groups, connecting them to real applications like public-key encryption, database queries and pattern matching.</li>
+                  <li>Partnered with the instructor to prepare for class, lead in-class activities and tutor outside of class, flagging the topics students struggled with most.</li>
                 </ul>
+                <ul class="xp-tags"><li>Teaching</li><li>Discrete math</li><li>Tutoring</li></ul>
               </div>
+            </li>
+
+            <li class="xp-item">
+              <div class="xp-mark is-logo"><img src="images/cai-logo.svg" alt="CAI" width="36" height="15"></div>
+              <div class="xp-body">
+                <div class="xp-top">
+                  <div>
+                    <h3>Cybersecurity Intern</h3>
+                    <p class="xp-org">CAI · Remote</p>
+                  </div>
+                  <time>Jun — Jul 2026</time>
+                </div>
+                <ul class="xp-points">
+                  <li>Designed and led social engineering engagements — helpdesk vishing and OSINT recon — to test client exposure to human-layer attacks.</li>
+                  <li>Built a security assessment checklist that was adopted as a core risk-evaluation tool.</li>
+                  <li>Built a Business Impact Analysis application in Onspring for enterprise risk management.</li>
+                </ul>
+                <ul class="xp-tags"><li>Vishing</li><li>OSINT</li><li>Onspring</li><li>Risk assessment</li></ul>
+              </div>
+            </li>
+
+            <li class="xp-item">
+              <div class="xp-mark is-photo"><img src="images/pssa-logo.png" alt="Sikh &amp; Punjabi Student Association" width="52" height="52"></div>
+              <div class="xp-body">
+                <div class="xp-top">
+                  <div>
+                    <h3>Director of Treasury</h3>
+                    <p class="xp-org">Punjabi &amp; Sikh Student Association · Penn State</p>
+                  </div>
+                  <time>Dec 2025 — Now</time>
+                </div>
+                <ul class="xp-points">
+                  <li>Manage the budget, reimbursements and financial reporting; lead the treasurer chairs.</li>
+                </ul>
+                <ul class="xp-tags"><li>Budgeting</li><li>Leadership</li></ul>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="section wrap" id="education">
+      <h2 class="section-label">Education</h2>
+      <div class="section-body">
+        <div class="edu-card">
+          <header class="stack-head">
+            <div class="stack-title">
+              <p>// Education</p>
+              <h3>What I'm <em>studying</em></h3>
             </div>
+          </header>
+
+          <div class="edu-degree">
+            <div class="xp-mark is-logo edu-logo"><img src="images/psu-shield.svg" alt="Penn State" width="34" height="37"></div>
+            <div>
+              <h3>B.S. Cybersecurity Analytics &amp; Operations</h3>
+              <p class="xp-org">The Pennsylvania State University · College of Information Sciences &amp; Technology</p>
+            </div>
+            <dl class="edu-facts">
+              <div><dt>Class of</dt><dd>2027</dd></div>
+            </dl>
+          </div>
+
+          <div class="edu-classes">
+            <p class="edu-label">Core classes</p>
+            <!-- One <li> per class. Add class="now" for one you're taking this semester. -->
+            <ul class="class-grid">
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6.5c0 5-3.5 8.5-8 9.5-4.5-1-8-4.5-8-9.5V5.5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+                <code>CYBER 262</code>
+                <h4>Cyber Defense Studio</h4>
+                <p>Hands-on labs defending networks and systems against live attacks.</p>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a4 4 0 0 1 8 0v1H8z"/><rect x="7" y="8" width="10" height="11" rx="5"/><path d="M12 11v8M3 10l4 2M21 10l-4 2M3 18l4-2M21 18l-4-2M9 4L7.5 2M15 4l1.5-2"/></svg>
+                <code>CYBER 366</code>
+                <h4>Malware Analytics</h4>
+                <p>How malicious code works, spreads and is detected.</p>
+              </li>
+              <li class="now">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".8" class="f"/></svg>
+                <code>CYBER 342W</code>
+                <h4>Cyber Incident Response</h4>
+                <p>Detecting, containing and recovering from security incidents.</p>
+              </li>
+              <li class="now">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M8 10.5h5M10.5 8v5"/></svg>
+                <code>CYBER 454</code>
+                <h4>Cyber Forensics</h4>
+                <p>Collecting and analyzing digital evidence after an attack.</p>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M10.8 7.2L6.2 16.8M13.2 7.2l4.6 9.6M7.5 19h9"/></svg>
+                <code>IST 220</code>
+                <h4>Networking &amp; Telecom</h4>
+                <p>How networks are built, routed and secured.</p>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/></svg>
+                <code>SRA 365</code>
+                <h4>Statistics for Security &amp; Risk</h4>
+                <p>Using data and statistics to measure and rank risk.</p>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
 
     <!-- Projects -->
-    <section class="section wrap" id="projects" data-num="04">
-      <h2 class="section-label"><i>04</i>Projects</h2>
+    <section class="section wrap" id="projects">
+      <h2 class="section-label">Projects</h2>
       <div class="section-body">
         <!-- Each project is one <article>. Copy one to add more. -->
         <article class="project">
@@ -331,30 +438,30 @@
     </section>
 
     <!-- Contact -->
-    <section class="section wrap contact" id="contact" data-num="05">
-      <h2 class="section-label"><i>05</i>Contact</h2>
+    <section class="section wrap contact" id="contact">
+      <h2 class="section-label">Contact</h2>
       <div class="section-body">
-        <p class="contact-line">Have a role, a project, or a question?<br>Let's talk.</p>
-        <div class="contact-row">
-          <a class="contact-email" href="mailto:sainimanvir05@gmail.com">sainimanvir05@gmail.com <span>→</span></a>
-          <button class="btn-sm copy-email" type="button" data-email="sainimanvir05@gmail.com">Copy</button>
+        <div class="stack-title"><p>// Contact</p></div>
+        <h3 class="cta-title">Let's work<br><em>together</em></h3>
+        <p class="cta-sub">Open to internships and full-time roles. Have a role, a project, or a question? I'd love to hear from you.</p>
+        <div class="cta-row">
+          <a class="cta-circle" href="mailto:sainimanvir05@gmail.com" data-magnetic="0.4"><span>Get in touch</span></a>
+          <button class="pill copy-email" type="button" data-email="sainimanvir05@gmail.com">sainimanvir05@gmail.com <span class="copy-hint">Copy</span></button>
+          <a class="pill" href="https://www.linkedin.com/in/manvir-saini/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="pill" href="https://github.com/sainimanvir05" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="pill" href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
         </div>
-        <ul class="contact-links">
-          <li><a href="https://www.linkedin.com/in/manvir-saini/" target="_blank" rel="noopener">LinkedIn ↗</a></li>
-          <li><a href="https://github.com/sainimanvir05" target="_blank" rel="noopener">GitHub ↗</a></li>
-          <li><a href="resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a></li>
-        </ul>
       </div>
     </section>
   </main>
 
   <footer class="wrap footer">
     <span>© <span id="year"></span> Manvir Saini</span>
-    <span>Hand-coded in HTML &amp; CSS · Hosted on GitHub Pages</span>
+    <span>Designed &amp; built by hand · Easton, PA</span>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=skills5"></script>
+  <script src="script.js?v=photo1"></script>
 </body>
 </html>
