@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=hdr1">
+  <link rel="stylesheet" href="styles.css?v=vb2">
   <script>
     // Apply saved theme before paint to avoid a flash
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
@@ -302,6 +302,38 @@
           <span>You work at Acme (acme.com). Six emails just hit your inbox. Phish or legit?</span>
         </div>
         <div class="phish-game" id="phishGame"></div>
+
+        <h3 class="play-sub">Beach <em>volleyball</em></h3>
+        <div class="vb" id="volley">
+          <div class="vb-court">
+            <canvas aria-label="Beach volleyball game against the computer"></canvas>
+            <div class="vb-overlay"><p class="vb-title"></p><p class="vb-help"></p><button class="ph-btn" type="button">Play</button></div>
+          </div>
+          <div class="vb-touch">
+            <button type="button" data-vb="left" aria-label="Move left">◀</button>
+            <button type="button" class="vb-jump" data-vb="jump">Jump</button>
+            <button type="button" data-vb="right" aria-label="Move right">▶</button>
+          </div>
+        </div>
+
+        <h3 class="play-sub">One more to <em>mess with</em></h3>
+        <div class="toy-grid is-single">
+          <div class="toy pw" id="crack">
+            <h4><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M10 2h4M12 2v3"/></svg>How fast would it crack?</h4>
+            <p class="toy-desc">Type a password and see how long an attacker would need to guess it. Please don't use a real one.</p>
+            <div class="pw-field">
+              <input type="password" placeholder="Try something like golf2026" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="Password to test">
+              <button class="pw-eye" type="button" aria-pressed="false">Show</button>
+            </div>
+            <div class="pw-out" aria-live="polite">
+              <small>Time to crack</small>
+              <p class="pw-time">—</p>
+              <div class="pw-meter"><div class="pw-bar"><i></i></div><span class="pw-label">Type something to test</span></div>
+              <ul class="pw-tips"></ul>
+            </div>
+            <p class="pw-note">Runs entirely in your browser; nothing is sent or saved. Assumes an offline attack at 10 billion guesses a second.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -342,11 +374,11 @@
       <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=sainimanvir05@gmail.com" target="_blank" rel="noopener">Email</a>
       <a href="#top" class="to-top">Back to top ↑</a>
     </nav>
-    <p class="footer-copy">© <span id="year"></span></p>
+    <p class="footer-copy">© <span id="year"></span><button class="self-destruct" id="selfDestruct" type="button">Do not press</button></p>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=hdr1"></script>
+  <script src="script.js?v=vb2"></script>
 </body>
 </html>
