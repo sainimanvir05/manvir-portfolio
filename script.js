@@ -39,6 +39,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
 // the cursor and glow orange near it; a click sends a ripple through them.
 (() => {
   const canvas = document.getElementById('bg');
+  const hudX = document.getElementById('hudX');
+  const hudY = document.getElementById('hudY');
   const ctx = canvas.getContext('2d');
   const ROW = 30;      // space between lines
   const STEP = 14;     // horizontal sample spacing
@@ -148,6 +150,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
     mouse.tx = e.clientX;
     mouse.ty = e.clientY;
     mouse.active = true;
+    hudX.textContent = String(Math.round(e.clientX)).padStart(4, '0');
+    hudY.textContent = String(Math.round(e.clientY + window.scrollY)).padStart(4, '0');
   });
   document.addEventListener('mouseleave', () => {
     mouse.tx = mouse.ty = mouse.x = mouse.y = -9999;
