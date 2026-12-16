@@ -8,16 +8,12 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <script>
-    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0b0b0c; --line: #222226; --text: #ededee; --muted: #8b8b93; --accent: #ff5f1f;
-      --paper: #ffffff; --ink: #141416; --ink-2: #4a4a52; --ink-3: #85858d; --rule: #e4e3de; --hot: #e2490c;
+      --paper: #16161a; --ink: #f1f1f2; --ink-2: #b7b7bd; --ink-3: #87878e; --rule: #2b2b30; --hot: #ff5f1f;
     }
-    :root[data-theme="light"] { --bg: #f3f2ee; --line: #d6d4cd; --text: #121212; --muted: #5f5f66; --accent: #e2490c; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
@@ -53,17 +49,18 @@
     .sheet {
       max-width: 816px; margin: 8px auto 0;
       min-height: 1056px;
-      padding: 42px 60px;
+      padding: 42px 56px;
       background: var(--paper); color: var(--ink);
-      border-radius: 6px;
-      box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      border-radius: 10px;
+      box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
       font-size: 11px; line-height: 1.42;
     }
-    .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
-    .top h1 { font-size: 34px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
-    .top h1 + p { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
-    .top h1 + p em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 1.2em; color: var(--hot); }
-    .contact { list-style: none; text-align: right; font-family: "Geist Mono", monospace; font-size: 10.5px; color: var(--ink-2); line-height: 1.7; }
+
+    .top { text-align: center; padding-bottom: 14px; border-bottom: 2px solid var(--hot); }
+    .top h1 { font-size: 26px; font-weight: 700; letter-spacing: 0.06em; }
+    .contact { list-style: none; margin-top: 8px; font-size: 10.5px; color: var(--ink-2); }
+    .contact li { display: inline; }
+    .contact li:not(:last-child)::after { content: "  •  "; color: var(--ink-3); }
     .contact a:hover { color: var(--hot); }
 
     section { margin-top: 13px; }
@@ -78,22 +75,32 @@
 
     .role + .role { margin-top: 8px; }
     .role-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-    .role-head h3 { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; }
-    .role-head h3 span { font-weight: 400; color: var(--ink-2); }
-    .role-head time { flex: none; font-family: "Geist Mono", monospace; font-size: 10.5px; color: var(--ink-3); }
+    .role-head h3 { font-size: 12px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+    .role-head h3 span { font-weight: 400; font-style: italic; color: var(--ink-2); }
+    .role-head time { flex: none; font-family: "Geist Mono", monospace; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+    .role-head time a { color: var(--hot); font-weight: 700; }
     .role ul { margin-top: 2px; padding-left: 14px; color: var(--ink-2); }
     .role li { padding-left: 2px; }
     .role li + li { margin-top: 1px; }
-    .role li::marker { color: var(--hot); }
-    .role p.line { margin-top: 2px; color: var(--ink-2); }
+    .role li::marker { color: var(--ink-3); }
+    .role p.degree { margin-top: 2px; font-style: italic; color: var(--ink-2); }
+    .role p.degree b { font-style: normal; color: var(--ink); }
+    .role p.coursework { margin-top: 3px; color: var(--ink-2); }
+    .role p.coursework b {
+      font-family: "Geist Mono", monospace; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-style: normal;
+      margin-right: 6px;
+    }
 
-    .skills { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; color: var(--ink-2); }
-    .skills dt { font-weight: 600; color: var(--ink); }
+    .skills { display: grid; grid-template-columns: 122px 1fr; gap: 4px 12px; color: var(--ink-2); }
+    .skills dt {
+      font-family: "Geist Mono", monospace; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink);
+    }
 
     @media (max-width: 700px) {
       .sheet { padding: 28px 22px; min-height: 0; font-size: 12px; }
-      .top { flex-direction: column; align-items: flex-start; }
-      .contact { text-align: left; }
+      .contact li:not(:last-child)::after { content: " • "; }
       .role-head { flex-direction: column; gap: 0; }
       .skills { grid-template-columns: 1fr; }
       .skills dd { margin-bottom: 6px; }
@@ -102,7 +109,7 @@
     /* Print / Save as PDF: just the page */
     @page { size: letter; margin: 0.45in 0.55in; }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: var(--bg); padding: 0; }
       .bar { display: none; }
       .sheet { max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
       a { color: inherit; }
@@ -121,36 +128,35 @@
 
   <main class="sheet">
     <header class="top">
-      <div>
-        <h1>Manvir Saini</h1>
-        <p>Cybersecurity student · Penn State <em>’27</em></p>
-      </div>
+      <h1>Manvir Saini</h1>
       <ul class="contact">
-        <li>Easton, Pennsylvania · +1 (610) 905-2559</li>
+        <li>Easton, Pennsylvania</li>
+        <li>+1 (610) 905-2559</li>
         <li><a href="mailto:sainimanvir05@gmail.com">sainimanvir05@gmail.com</a></li>
-        <li><a href="https://www.linkedin.com/in/manvir-saini/">linkedin.com/in/manvir-saini</a> · <a href="https://github.com/sainimanvir05">github.com/sainimanvir05</a></li>
+        <li><a href="https://www.linkedin.com/in/manvir-saini/">linkedin.com/in/manvir-saini</a></li>
+        <li><a href="https://github.com/sainimanvir05">github.com/sainimanvir05</a></li>
         <li><a href="https://www.manvirsaini.website/">manvirsaini.website</a></li>
       </ul>
     </header>
 
     <section>
-      <h2>Summary</h2>
+      <h2>Professional Summary</h2>
       <p class="summary">Cybersecurity student at Penn State University focused on the people side of security: social engineering, OSINT, and risk assessment. At CAI, ran live vishing engagements against client helpdesks and built a risk checklist the team adopted as a standard assessment tool. Strong foundation in leadership, organizational management, and technical problem-solving, with clear communication in professional settings.</p>
     </section>
 
     <section>
       <h2>Education</h2>
       <div class="role">
-        <div class="role-head"><h3>B.S. Cybersecurity Analytics &amp; Operations <span>· The Pennsylvania State University</span></h3><time>Expected May 2027</time></div>
-        <p class="line">College of Information Sciences &amp; Technology · GPA: 3.7 / 4.0</p>
-        <p class="line">Relevant coursework: Cyber Defense Studio, Malware Analytics, Cyber Incident Response, Cyber Forensics, Networking &amp; Telecom, Statistics for Security &amp; Risk</p>
+        <div class="role-head"><h3>The Pennsylvania State University <span>· College of Information Sciences &amp; Technology</span></h3><time>Expected May 2027</time></div>
+        <p class="degree">B.S. in Cybersecurity Analytics &amp; Operations · <b>GPA: 3.7 / 4.0</b></p>
+        <p class="coursework"><b>Relevant Coursework</b>Cyber Defense Studio, Malware Analytics, Cyber Incident Response, Cyber Forensics, Networking &amp; Telecom, Statistics for Security &amp; Risk</p>
       </div>
     </section>
 
     <section>
       <h2>Experience</h2>
       <div class="role">
-        <div class="role-head"><h3>Learning Assistant, IST 230 <span>· Penn State, College of IST</span></h3><time>Aug – Dec 2026</time></div>
+        <div class="role-head"><h3>Learning Assistant, IST 230 <span>· Penn State University, College of IST</span></h3><time>Aug – Dec 2026</time></div>
         <ul>
           <li>Tutor students one-on-one and in small groups in Penn State's core discrete math course, covering logic, sets, graphs, and proofs.</li>
           <li>Help the instructor prepare and run class activities, and flag the topics students struggle with most.</li>
@@ -170,7 +176,7 @@
     <section>
       <h2>Projects</h2>
       <div class="role">
-        <div class="role-head"><h3>Breachmeter <span>· Co-Founder, Risk &amp; Social Engineering</span></h3><time><a href="https://duo-xi-jade.vercel.app/breachmeter" target="_blank" rel="noopener">View project ↗</a></time></div>
+        <div class="role-head"><h3>Breachmeter <span>· Co-Founder, Risk &amp; Social Engineering</span></h3><time><a href="https://duo-xi-jade.vercel.app/breachmeter" target="_blank" rel="noopener">View Project</a></time></div>
         <ul>
           <li>Co-founded Breachmeter, a cybersecurity risk platform that helps small and midsize businesses identify security gaps, estimate financial exposure, and prioritize remediation.</li>
           <li>Translates a 19-question security assessment into weighted risk scores, interactive heatmaps, and recommended fixes based on cost and potential risk reduction, with a risk register and compliance readiness mapping to NIST CSF 2.0, ISO 27001, and SOC 2.</li>
@@ -201,7 +207,7 @@
       <h2>Skills &amp; Interests</h2>
       <dl class="skills">
         <dt>Security &amp; GRC</dt><dd>Social engineering (vishing, pretexting), OSINT, risk assessment, Nmap, Wireshark, Onspring</dd>
-        <dt>Code &amp; data</dt><dd>Python, Java, SQL, HTML/CSS, Git, GitHub, Excel, Power BI</dd>
+        <dt>Code &amp; Data</dt><dd>Python, Java, SQL, HTML/CSS, Git, GitHub, Excel, Power BI</dd>
         <dt>Languages</dt><dd>English, Punjabi, Hindi, Urdu</dd>
         <dt>Interests</dt><dd>Golf, snowboarding, weightlifting, cars</dd>
       </dl>
