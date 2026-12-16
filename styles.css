@@ -1271,3 +1271,53 @@ body::after {
   100% { box-shadow: 0 6px 0 #8f1414, 0 0 0 0 rgba(255, 77, 77, 0), 0 10px 30px -8px rgba(255, 60, 60, 0.7); }
 }
 @media (prefers-reduced-motion: reduce) { .self-destruct { animation: none; } }
+
+/* Breachmeter feature card */
+.project-feature { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; padding: 12px 0 28px; }
+.pf-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.pf-eyebrow-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
+.pf-title { margin-top: 18px; font-size: clamp(44px, 6.4vw, 76px); font-weight: 800; line-height: 0.94; letter-spacing: -0.03em; }
+.pf-desc { margin-top: 22px; max-width: 460px; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
+.pf-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.pf-btn { padding: 13px 22px; border-radius: 10px; font-size: 14px; font-weight: 600; transition: filter 0.2s, border-color 0.2s, background 0.2s; }
+.pf-btn.primary { background: var(--text); color: var(--bg); }
+.pf-btn.primary:hover { filter: brightness(1.1); }
+.pf-btn.secondary { border: 1px solid var(--line); color: var(--text); }
+.pf-btn.secondary:hover { border-color: var(--text); }
+.pf-status { display: flex; align-items: center; gap: 9px; margin-top: 22px; font-size: 13px; color: var(--muted); }
+.pf-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 0 3px color-mix(in srgb, #2ecc71 25%, transparent); }
+
+.pf-card {
+  display: block; background: #f7f7f5; color: #16161a; border-radius: 16px; padding: 20px 20px 12px;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.pf-card:hover { transform: translateY(-4px); box-shadow: 0 36px 90px -28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.pf-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #6b6b72; padding-bottom: 14px; border-bottom: 1px solid #e6e6e2; }
+.pf-card-top b { color: #16161a; font-weight: 600; }
+.pf-demo-badge { border: 1px solid #dedede; border-radius: 999px; padding: 3px 10px; font-size: 11px; color: #6b6b72; }
+.pf-stats { display: grid; grid-template-columns: 1fr 1fr; margin: 14px 0; }
+.pf-stat { padding: 12px 16px 12px 0; }
+.pf-stat-right { padding-left: 16px; border-left: 1px solid #e6e6e2; }
+.pf-stat-label { font-size: 11.5px; color: #8b8b92; }
+.pf-stat-value { margin-top: 4px; font-size: 28px; font-weight: 800; color: #16161a; }
+.pf-stat-value small { font-size: 13px; font-weight: 600; color: #9a9a9f; margin-left: 2px; }
+.pf-stat-value.hot { color: #e2490c; }
+.pf-stat-sub { margin-top: 2px; font-size: 11px; color: #9a9a9f; }
+.pf-exposed-label { font-size: 11.5px; color: #8b8b92; margin-bottom: 10px; }
+.pf-bar-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 12.5px; color: #3c3c42; }
+.pf-bar-row .n { width: 12px; color: #b7b7bd; }
+.pf-bar-row .label { flex: 0 0 104px; }
+.pf-bar-track { flex: 1; height: 5px; border-radius: 3px; background: #ececea; overflow: hidden; }
+.pf-bar-fill { display: block; height: 100%; border-radius: 3px; background: #1a1a1a; }
+.pf-bar-fill.hot { background: #e2490c; }
+.pf-bar-row .val { width: 22px; text-align: right; font-size: 11.5px; color: #8b8b92; }
+.pf-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 12px; border-top: 1px solid #e6e6e2; font-size: 12.5px; color: #6b6b72; }
+.pf-card-foot span:last-child { color: #16161a; font-weight: 600; }
+
+@media (max-width: 860px) {
+  .project-feature { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 560px) {
+  .pf-bar-row .label { flex-basis: 84px; }
+}
