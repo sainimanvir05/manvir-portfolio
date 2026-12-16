@@ -1106,7 +1106,7 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   let W = 0, dpr = 1, scale = 1, raf = 0, last = 0, visible = false;
   const mk = (x, min, max, speed) => ({ x, y: GROUND, vx: 0, vy: 0, min, max, speed, home: x });
   const you = mk(200, PR, NET_X - NET_W / 2 - PR, 6.4);
-  const cpu = mk(600, NET_X + NET_W / 2 + PR, VW - PR, 5.4);
+  const cpu = mk(600, NET_X + NET_W / 2 + PR, VW - PR, 4.3);
   const ball = { x: 200, y: 90, vx: 0, vy: 0, a: 0 };
   const keys = { left: false, right: false, jump: false };
   let score = [0, 0], state = 'idle', server = 0, msg = '', msgUntil = 0, cpuJumpCool = 0;
@@ -1122,7 +1122,7 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   const serve = () => {
     you.x = you.home; cpu.x = cpu.home;
     for (const p of [you, cpu]) { p.y = GROUND; p.vx = p.vy = 0; }
-    ball.x = server === 0 ? you.home - 6 : cpu.home + 6;
+    ball.x = server === 0 ? you.home + 24 : cpu.home - 24;
     ball.y = 70; ball.vx = 0; ball.vy = 0;
   };
   const show = (title, help, btn) => {
@@ -1142,8 +1142,9 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
     box.classList.remove('active');
     show('Paused', 'Score ' + score[0] + ' – ' + score[1], 'Resume');
   };
+  const canStart = () => state === 'idle' || state === 'over' || state === 'paused';
   oBtn.addEventListener('click', (e) => { e.stopPropagation(); start(); });
-  cv.addEventListener('click', () => { if (state !== 'play') start(); });
+  cv.addEventListener('click', () => { if (canStart()) start(); });
   document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target)) pause(); });
 
   // keyboard: only grabbed while a game is running, so the page scrolls normally otherwise
@@ -1156,7 +1157,7 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   // touch buttons
   box.querySelectorAll('[data-vb]').forEach((b) => {
     const k = b.dataset.vb;
-    const on = (e) => { e.preventDefault(); if (state !== 'play') start(); keys[k] = true; b.classList.add('down'); };
+    const on = (e) => { e.preventDefault(); if (canStart()) start(); keys[k] = true; b.classList.add('down'); };
     const off = () => { keys[k] = false; b.classList.remove('down'); };
     b.addEventListener('pointerdown', on);
     b.addEventListener('pointerup', off);
@@ -1179,13 +1180,13 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
         if (bx < BR) { bx = BR; vx = -vx; }
         if (bx > VW - BR) { bx = VW - BR; vx = -vx; }
       }
-      if (bx > NET_X) tx = bx + 16; // stand just behind it so the hit goes back over the net
+      if (bx > NET_X) tx = bx + 16 + (Math.random() - 0.5) * 60; // stand just behind it so the hit goes back over the net (not always perfectly)
     }
     const dx = tx - cpu.x;
     cpu.vx = Math.abs(dx) < 5 ? 0 : Math.sign(dx) * cpu.speed;
     cpuJumpCool -= k;
     const close = Math.abs(ball.x - cpu.x) < 50 && ball.x > NET_X && ball.y > NET_TOP - 70 && ball.y < GROUND - 80 && ball.vy > -1;
-    if (close && cpu.y >= GROUND && cpuJumpCool <= 0 && Math.random() < 0.18) { cpu.vy = -JUMP; cpuJumpCool = 40; }
+    if (close && cpu.y >= GROUND && cpuJumpCool <= 0 && Math.random() < 0.12) { cpu.vy = -JUMP; cpuJumpCool = 40; }
   };
   const bump = (p) => {
     const cx = p.x, cy = p.y - 40;
