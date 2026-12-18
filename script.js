@@ -1034,18 +1034,22 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   btn.addEventListener('click', () => {
     if (busy) return;
     busy = true;
-    document.body.appendChild(overlay);
+    document.documentElement.appendChild(overlay);
     overlay.className = 'sd-overlay show';
-    let n = 3;
-    say('<b>Self-destruct in</b><span>' + n + '</span>');
-    const tick = setInterval(() => {
-      n--;
-      if (n > 0) { say('<b>Self-destruct in</b><span>' + n + '</span>'); if (!calm) document.body.classList.add('sd-shake'); return; }
-      clearInterval(tick);
-      overlay.className = 'sd-overlay';
-      document.body.classList.remove('sd-shake');
-      boom();
-    }, 800);
+    const steps = [3, 2, 1];
+    let i = 0;
+    const step = () => {
+      say('<b>Self-destruct in</b><span>' + steps[i] + '</span>');
+      if (!calm) document.body.classList.add('sd-shake');
+      i++;
+      if (i < steps.length) { setTimeout(step, 800); return; }
+      setTimeout(() => {
+        overlay.className = 'sd-overlay';
+        document.body.classList.remove('sd-shake');
+        boom();
+      }, 800);
+    };
+    step();
   });
 
   const boom = () => {
