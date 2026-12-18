@@ -145,47 +145,43 @@
           <span>What I actually reach for, grouped by the kind of work.</span>
         </div>
 
-        <!-- One card per area. Copy an <li> to add a tool. -->
-        <div class="skill-grid">
-          <article class="skill-card">
-            <h4><svg><use href="#i-shield"/></svg>Security &amp; GRC</h4>
-            <p>Scanning networks, reading traffic and running risk programs.</p>
-            <ul class="skill-tags">
-              <li style="--c:#4a9ee0"><svg><use href="#i-nmap"/></svg>Nmap</li>
-              <li style="--c:#1679a7"><svg><use href="#i-wireshark"/></svg>Wireshark</li>
-              <li style="--c:#3ecf6a"><svg><use href="#i-onspring"/></svg>Onspring</li>
-            </ul>
-          </article>
-          <article class="skill-card">
-            <h4><svg><use href="#i-code"/></svg>Code</h4>
-            <p>Scripts and small tools that automate the boring parts.</p>
-            <ul class="skill-tags">
-              <li style="--c:#3b7bbf"><svg><use href="#i-python"/></svg>Python</li>
-              <li style="--c:#e76f00"><svg><use href="#i-java"/></svg>Java</li>
-              <li style="--c:#5b8fd4"><svg><use href="#i-sql"/></svg>SQL</li>
-              <li style="--c:#e44d26"><svg><use href="#i-html"/></svg>HTML5</li>
-              <li style="--c:#f05032"><svg><use href="#i-git"/></svg>Git</li>
-              <li style="--c:var(--text)"><svg><use href="#i-github"/></svg>GitHub</li>
-            </ul>
-          </article>
-          <article class="skill-card">
-            <h4><svg><use href="#i-chart"/></svg>Data &amp; Reporting</h4>
-            <p>Turning messy spreadsheets into reports people actually read.</p>
-            <ul class="skill-tags">
-              <li style="--c:#21a366"><svg><use href="#i-excel"/></svg>Excel</li>
-              <li style="--c:#f2c811"><svg><use href="#i-powerbi"/></svg>Power BI</li>
-            </ul>
-          </article>
-          <article class="skill-card">
-            <h4><svg><use href="#i-cloud"/></svg>Cloud Security</h4>
-            <p>Monitoring AWS environments and alerting on risky activity.</p>
-            <ul class="skill-tags">
-              <li style="--c:#f6a01a"><svg><use href="#i-lambda"/></svg>AWS Lambda</li>
-              <li style="--c:#7f56d9"><svg><use href="#i-cloudtrail"/></svg>CloudTrail</li>
-              <li style="--c:#d6336c"><svg><use href="#i-iam"/></svg>IAM</li>
-              <li style="--c:#1f9e8e"><svg><use href="#i-cloudwatch"/></svg>CloudWatch</li>
-            </ul>
-          </article>
+        <!-- One group per area. Copy a .hex-tile to add a tool. -->
+        <div class="hex-board">
+          <div>
+            <div class="hex-group-label"><svg><use href="#i-shield"/></svg>Security &amp; GRC<span class="ln"></span></div>
+            <div class="hex-row">
+              <div class="hex-tile" style="--c:#4a9ee0"><div class="hex-tile-inner"><svg><use href="#i-nmap"/></svg><span>Nmap</span></div></div>
+              <div class="hex-tile" style="--c:#1679a7"><div class="hex-tile-inner"><svg><use href="#i-wireshark"/></svg><span>Wireshark</span></div></div>
+              <div class="hex-tile" style="--c:#3ecf6a"><div class="hex-tile-inner"><svg><use href="#i-onspring"/></svg><span>Onspring</span></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="hex-group-label"><svg><use href="#i-code"/></svg>Code<span class="ln"></span></div>
+            <div class="hex-row">
+              <div class="hex-tile" style="--c:#3b7bbf"><div class="hex-tile-inner"><svg><use href="#i-python"/></svg><span>Python</span></div></div>
+              <div class="hex-tile" style="--c:#e76f00"><div class="hex-tile-inner"><svg><use href="#i-java"/></svg><span>Java</span></div></div>
+              <div class="hex-tile" style="--c:#5b8fd4"><div class="hex-tile-inner"><svg><use href="#i-sql"/></svg><span>SQL</span></div></div>
+              <div class="hex-tile" style="--c:#e44d26"><div class="hex-tile-inner"><svg><use href="#i-html"/></svg><span>HTML5</span></div></div>
+              <div class="hex-tile" style="--c:#f05032"><div class="hex-tile-inner"><svg><use href="#i-git"/></svg><span>Git</span></div></div>
+              <div class="hex-tile" style="--c:var(--text)"><div class="hex-tile-inner"><svg><use href="#i-github"/></svg><span>GitHub</span></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="hex-group-label"><svg><use href="#i-chart"/></svg>Data &amp; Reporting<span class="ln"></span></div>
+            <div class="hex-row">
+              <div class="hex-tile" style="--c:#21a366"><div class="hex-tile-inner"><svg><use href="#i-excel"/></svg><span>Excel</span></div></div>
+              <div class="hex-tile" style="--c:#f2c811"><div class="hex-tile-inner"><svg><use href="#i-powerbi"/></svg><span>Power BI</span></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="hex-group-label"><svg><use href="#i-cloud"/></svg>Cloud Security<span class="ln"></span></div>
+            <div class="hex-row">
+              <div class="hex-tile" style="--c:#f6a01a"><div class="hex-tile-inner"><svg><use href="#i-lambda"/></svg><span>AWS Lambda</span></div></div>
+              <div class="hex-tile" style="--c:#7f56d9"><div class="hex-tile-inner"><svg><use href="#i-cloudtrail"/></svg><span>CloudTrail</span></div></div>
+              <div class="hex-tile" style="--c:#d6336c"><div class="hex-tile-inner"><svg><use href="#i-iam"/></svg><span>IAM</span></div></div>
+              <div class="hex-tile" style="--c:#1f9e8e"><div class="hex-tile-inner"><svg><use href="#i-cloudwatch"/></svg><span>CloudWatch</span></div></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

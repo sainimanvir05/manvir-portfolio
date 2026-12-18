@@ -303,48 +303,37 @@ a { color: inherit; text-decoration: none; }
 .skills-head h3 { font-size: 34px; font-weight: 600; line-height: 1.05; letter-spacing: -0.04em; }
 .skills-head h3 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.12em; letter-spacing: -0.01em; color: var(--accent); padding-right: 2px; }
 .skills-head span { display: block; margin-top: 8px; font-size: 15px; color: var(--muted); }
-.skill-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 28px; }
-.skill-card {
+.hex-board { margin-top: 32px; display: flex; flex-direction: column; gap: 34px; }
+.hex-group-label { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 18px; }
+.hex-group-label svg { width: 19px; height: 19px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hex-group-label .ln { flex: 1; height: 1px; background: var(--line); }
+.hex-row { display: flex; flex-wrap: wrap; gap: 14px 10px; }
+.hex-tile {
+  --size: 104px;
   position: relative;
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  width: var(--size);
+  height: calc(var(--size) * 1.1547);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: color-mix(in srgb, var(--c) 55%, var(--line));
+  transition: transform 0.25s ease, opacity 0.3s;
+}
+.hex-tile:hover { transform: translateY(-6px); }
+.hex-tile-inner {
+  position: absolute; inset: 2px;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   background: var(--surface);
-  overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  transition: background 0.25s ease;
 }
-.skill-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(260px circle at 0 0, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.35s;
-  pointer-events: none;
+.hex-tile:hover .hex-tile-inner { background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+.hex-tile-inner svg { width: 27px; height: 27px; fill: none; stroke: var(--c); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hex-tile-inner svg .f { fill: var(--c); stroke: none; }
+.hex-tile-inner span { font-size: 12px; font-weight: 600; color: var(--text); text-align: center; padding: 0 10px; line-height: 1.25; }
+@media (max-width: 640px) {
+  .skills-head h3 { font-size: 28px; }
+  .hex-tile { --size: 86px; }
+  .hex-tile-inner span { font-size: 11px; }
 }
-.skill-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); transform: translateY(-4px); }
-.skill-card:hover::before { opacity: 1; }
-.skill-card h4 { position: relative; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-.skill-card h4 svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.skill-card p { position: relative; margin-top: 10px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
-.skill-tags { position: relative; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-.skill-tags li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px 6px 9px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--text);
-  background: var(--bg);
-  transition: border-color 0.2s, background 0.2s, transform 0.2s;
-}
-.skill-tags li svg { width: 15px; height: 15px; fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.skill-tags li svg .f { fill: var(--c); stroke: none; }
-.skill-tags li:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, var(--bg)); transform: translateY(-2px); }
-@media (max-width: 1000px) { .skill-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 640px) { .skill-grid { grid-template-columns: 1fr; } .skills-head h3 { font-size: 28px; } }
 
 /* Experience: boxed card with a logo tile per role */
 .xp-card {
@@ -823,11 +812,11 @@ body::after {
 }
 
 /* Hover focus: the card under the cursor stays bright, its neighbours dim */
-.xp-item, .class-grid li, .otc-photo, .skill-card, .project { transition-property: opacity, transform, background, border-color; transition-duration: 0.3s; }
+.xp-item, .class-grid li, .otc-photo, .hex-tile, .project { transition-property: opacity, transform, background, border-color; transition-duration: 0.3s; }
 .xp-list:has(.xp-item:hover) .xp-item:not(:hover),
 .class-grid:has(li:hover) li:not(:hover),
 .otc-grid:has(.otc-photo:hover) .otc-photo:not(:hover),
-.skill-grid:has(.skill-card:hover) .skill-card:not(:hover),
+.hex-row:has(.hex-tile:hover) .hex-tile:not(:hover),
 .section-body:has(.project:hover) .project:not(:hover) { opacity: 0.45; }
 
 /* Magnetic elements move with the cursor (script.js sets the offset) */
@@ -914,7 +903,7 @@ body::after {
   .xp-list:has(.xp-item:hover) .xp-item:not(:hover),
   .class-grid:has(li:hover) li:not(:hover),
   .otc-grid:has(.otc-photo:hover) .otc-photo:not(:hover),
-.skill-grid:has(.skill-card:hover) .skill-card:not(:hover),
+  .hex-row:has(.hex-tile:hover) .hex-tile:not(:hover),
   .section-body:has(.project:hover) .project:not(:hover) { opacity: 1; }
   body::after { display: none; }
 }

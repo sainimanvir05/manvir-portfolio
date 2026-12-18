@@ -168,7 +168,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
   if (!('IntersectionObserver' in window)) return;
 
   const targets = document.querySelectorAll(
-    '.hero-text, .section-label, .section-body > *, .xp-item, .skill-card, .class-grid li, .project'
+    '.hero-text, .section-label, .section-body > *, .xp-item, .hex-board > div, .class-grid li, .project'
   );
   targets.forEach((el) => {
     el.classList.add('reveal');
@@ -1020,7 +1020,7 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   overlay.setAttribute('aria-live', 'assertive');
 
   const pieces = () => {
-    const sel = '.topbar, .hero-text > *, .name-band, .section-label, .about-lead, .otc-head, .otc-photo, .skills-head, .skill-card, .stack-head, .xp-item, .edu-degree, .projects-empty, .ph-bar, .ph-mail, .ph-actions, .ph-result, .toy, .vb, .play-sub, .cta-title, .cta-sub, .cta-row > *, .putt-head, .putt-green, .footer > *, .hud';
+    const sel = '.topbar, .hero-text > *, .name-band, .section-label, .about-lead, .otc-head, .otc-photo, .skills-head, .hex-board > div, .stack-head, .xp-item, .edu-degree, .projects-empty, .ph-bar, .ph-mail, .ph-actions, .ph-result, .toy, .vb, .play-sub, .cta-title, .cta-sub, .cta-row > *, .putt-head, .putt-green, .footer > *, .hud';
     const all = [...document.querySelectorAll(sel)];
     const vh = innerHeight;
     return all.filter((el) => {
