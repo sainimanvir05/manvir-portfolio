@@ -328,6 +328,9 @@ a { color: inherit; text-decoration: none; }
 .hex-tile:hover .hex-tile-inner { background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
 .hex-tile-inner svg { width: 27px; height: 27px; fill: none; stroke: var(--c); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .hex-tile-inner svg .f { fill: var(--c); stroke: none; }
+.hex-tile-inner svg.ico-fill { fill: var(--c); stroke: none; }
+.hex-tile-inner svg.ico-native { fill: none; stroke: none; }
+.hex-tile-inner svg.ico-badge { width: 30px; height: 30px; border-radius: 7px; overflow: hidden; }
 .hex-tile-inner span { font-size: 12px; font-weight: 600; color: var(--text); text-align: center; padding: 0 10px; line-height: 1.25; }
 @media (max-width: 640px) {
   .skills-head h3 { font-size: 28px; }
