@@ -996,8 +996,14 @@ body::after {
   max-width: 720px;
   scroll-margin-top: 90px;
 }
-.ph-bar { display: flex; justify-content: space-between; margin-bottom: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.ph-bar b { color: var(--text); font-weight: 500; }
+.ph-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.ph-progress { display: flex; gap: 6px; }
+.ph-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background 0.3s, transform 0.3s; }
+.ph-dot.is-now { background: var(--accent); transform: scale(1.3); }
+.ph-dot.is-good { background: #2fbf71; }
+.ph-dot.is-bad { background: #ff4d4d; }
+.ph-score-tag { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.ph-score-tag b { color: var(--text); font-weight: 500; }
 .ph-mail {
   position: relative;
   border: 1px solid var(--line);
@@ -1006,6 +1012,12 @@ body::after {
   overflow: hidden;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
+.ph-chrome { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.ph-chrome i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.ph-chrome i:nth-child(1) { background: #ff5f56; }
+.ph-chrome i:nth-child(2) { background: #ffbd2e; }
+.ph-chrome i:nth-child(3) { background: #27c93f; }
+.ph-chrome span { margin-left: 8px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
 .ph-head { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 0; }
 .ph-avatar {
   flex: none;
@@ -1043,6 +1055,10 @@ body::after {
 }
 .ph-attach svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; color: var(--muted); }
 .ph-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
   margin-top: 16px;
   padding: 9px 20px;
   border-top: 1px solid var(--line);
@@ -1054,6 +1070,13 @@ body::after {
 }
 .ph-status span { color: var(--muted); }
 .ph-status code { font-family: var(--mono); color: var(--text); }
+.ph-found { font-family: var(--mono); flex: none; }
+.ph-found b { color: var(--accent); font-weight: 600; }
+.ph-url-peek { flex: 1; min-width: 160px; }
+
+/* Before answering: inspectable clues get a subtle dotted underline */
+.ph-mail:not(.revealed) .flag { cursor: help; border-bottom: 1px dotted var(--faint); transition: background 0.2s; }
+.ph-mail:not(.revealed) .flag:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* After answering: flags light up with numbers */
 .ph-mail.revealed.is-phish { border-color: color-mix(in srgb, #ff4d4d 55%, var(--line)); box-shadow: 0 0 0 4px color-mix(in srgb, #ff4d4d 10%, transparent); }
@@ -1087,6 +1110,10 @@ body::after {
 .ph-actions, .ph-result { margin-top: 14px; }
 .ph-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ph-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 14px 20px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -1098,10 +1125,11 @@ body::after {
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s, transform 0.15s;
 }
+.ph-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ph-btn:hover { transform: translateY(-1px); }
 .ph-btn:active { transform: translateY(1px); }
-.ph-btn.is-phish:hover { border-color: #ff4d4d; background: color-mix(in srgb, #ff4d4d 10%, var(--surface)); }
-.ph-btn.is-legit:hover { border-color: #2fbf71; background: color-mix(in srgb, #2fbf71 10%, var(--surface)); }
+.ph-btn.is-phish:hover { border-color: #ff4d4d; background: color-mix(in srgb, #ff4d4d 10%, var(--surface)); color: #ff4d4d; }
+.ph-btn.is-legit:hover { border-color: #2fbf71; background: color-mix(in srgb, #2fbf71 10%, var(--surface)); color: #2fbf71; }
 .ph-result { animation: ph-in 0.35s ease both; }
 @keyframes ph-in { from { opacity: 0; transform: translateY(6px); } }
 .ph-verdict { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }

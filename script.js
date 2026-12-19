@@ -802,13 +802,15 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
       notes: ['Sent from an acme.com address by someone on your team.',
               'Hover the link: it goes to docs.acme.com, the same place it says.',
               'No pressure, and no ask for passwords, money or secrecy.'] },
-    { phish: true, name: 'Parcel Delivery', addr: F(1, 'notice@parcel-redelivery.info'), time: '10:41 AM',
-      subject: 'We tried to deliver your package',
-      body: '<p>We were unable to deliver your parcel today because the address was incomplete.</p><p>' + F(2, 'A redelivery fee of $1.99 is required') + ' to schedule a new attempt.</p><p>' + L('https://bit.ly/3xR8pQz', F(3, 'Schedule redelivery')) + '</p><p>' + F(4, 'Unpaid parcels are returned to sender after 24 hours.') + '</p>',
-      notes: ['A random domain with no tie to any carrier you actually use.',
-              "The tiny fee is a trick. They don't want $1.99, they want your card number.",
-              'Hover shows a link shortener hiding where it really goes.',
-              'Another deadline, so you act before you think.'] },
+    { phish: true, name: 'Facilities Team', addr: F(1, 'facilities-noreply@acme-badges.co'), time: '10:41 AM',
+      subject: F(2, 'Your building badge expires tonight'),
+      body: '<p>Hi,</p><p>Your badge access expires at midnight for a routine security refresh.</p><p>' + F(3, 'Scan the QR code on the attached pass to reactivate your badge before you lose building access.') + '</p><p>' + F(4, 'Please do this from your personal phone, not a work device.') + '</p><p>Facilities</p>',
+      attach: F(5, 'badge_renewal_qr.png'),
+      notes: ['The domain is acme-badges.co, not acme.com. Facilities would email from your real company domain.',
+              'A fake deadline pushes you to scan before you think it through.',
+              "QR codes hide the destination until you scan with your camera, which is exactly why attackers love them.",
+              'Asking for a personal device is a tell: it skips whatever security your work phone has.',
+              'A badge system would never need a QR code emailed to you to keep working.'] },
     { phish: true, name: 'Sarah Chen', addr: F(1, 'sarah.chen.ceo@gmail.com'), time: '11:07 AM',
       subject: 'Quick favor',
       body: '<p>Are you at your desk? ' + F(2, 'I need you to handle something for me quickly.') + "</p><p>I'm stuck in back-to-back meetings. Please " + F(3, 'buy five $200 gift cards') + " for a client thank-you and send me the codes. I'll pay you back today.</p><p>" + F(4, "Keep this between us for now, it's a surprise.") + '</p><p>Sent from my iPhone</p>',
@@ -817,15 +819,15 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
               'Gift cards are basically untraceable cash. No real exec asks for them over email.',
               "Asking for secrecy stops you from checking with anyone."] },
     { phish: false, name: 'Acme HR', addr: 'hr@acme.com', time: '12:30 PM',
-      subject: 'Reminder: benefits open enrollment closes Nov 30',
-      body: "<p>Hi everyone,</p><p>Open enrollment for 2027 benefits runs through November 30. If you're keeping your current plan, you don't need to do anything.</p><p>To review or change plans, sign in through the usual employee portal at " + L('https://acme.com/benefits', 'acme.com/benefits') + '.</p><p>Questions? Stop by HR on the 3rd floor or reply to this email.</p>',
+      subject: 'Reminder: benefits open enrollment closes end of month',
+      body: "<p>Hi everyone,</p><p>Open enrollment for next year's benefits runs through the end of the month. If you're keeping your current plan, you don't need to do anything.</p><p>To review or change plans, sign in through the usual employee portal at " + L('https://acme.com/benefits', 'acme.com/benefits') + '.</p><p>Questions? Stop by HR on the 3rd floor or reply to this email.</p>',
       notes: ['A real acme.com sender, and the link really goes to acme.com.',
               "There's a deadline, but it's weeks away and nothing bad happens if you ignore it.",
               'It points you to the portal you already use and offers an in-person option.'] },
     { phish: true, name: 'Payroll Team', addr: F(1, 'payroll@acme-hr.com'), time: '1:48 PM',
-      subject: F(2, 'Confidential: 2027 bonus structure'),
+      subject: F(2, "Confidential: this year's bonus structure"),
       body: '<p>Hello,</p><p>Attached are the updated bonus and salary adjustments for your department. ' + F(3, 'This document is confidential and should not be forwarded.') + '</p><p>You will need to ' + F(4, 'sign in with your Acme email and password to view it') + '.</p>',
-      attach: F(5, 'Bonus_Structure_2027.html'),
+      attach: F(5, 'Bonus_Structure.html'),
       notes: ['acme-hr.com is not acme.com. Close enough to fool a quick glance.',
               'Money and secrets are bait. Everyone wants to peek at bonuses.',
               '"Don\'t forward this" keeps you from asking anyone if it\'s real.',
@@ -847,7 +849,7 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   ];
 
   const ROUNDS = 6;
-  let deck = [], i = 0, score = 0;
+  let deck = [], i = 0, score = 0, results = [], found = new Set();
   const shuffle = (a) => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   const newDeck = () => {
     const legit = shuffle(emails.filter((e) => !e.phish)).slice(0, 2);
@@ -855,11 +857,26 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
     return shuffle(legit.concat(phish));
   };
 
+  const dots = () => {
+    let out = '';
+    for (let k = 0; k < ROUNDS; k++) {
+      const r = results[k];
+      const cls = k === i ? 'is-now' : r === true ? 'is-good' : r === false ? 'is-bad' : '';
+      out += '<span class="ph-dot ' + cls + '"></span>';
+    }
+    return out;
+  };
+
   const render = () => {
     const e = deck[i];
+    found = new Set();
     game.innerHTML =
-      '<div class="ph-bar"><span>Email <b>' + (i + 1) + '</b> of ' + ROUNDS + '</span><span>Score <b>' + score + '</b></span></div>' +
+      '<div class="ph-bar">' +
+        '<div class="ph-progress" aria-hidden="true">' + dots() + '</div>' +
+        '<span class="ph-score-tag">Score <b>' + score + '</b>/' + ROUNDS + '</span>' +
+      '</div>' +
       '<article class="ph-mail">' +
+        '<div class="ph-chrome"><i></i><i></i><i></i><span>Inbox</span></div>' +
         '<header class="ph-head">' +
           '<span class="ph-avatar" aria-hidden="true">' + e.name.charAt(0) + '</span>' +
           '<div class="ph-from"><strong>' + e.name + '</strong><span>&lt;' + e.addr + '&gt;</span><small>to me</small></div>' +
@@ -868,19 +885,31 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
         '<h4 class="ph-subject">' + e.subject + '</h4>' +
         '<div class="ph-body">' + e.body + '</div>' +
         (e.attach ? '<p class="ph-attach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5 12.5 20a5 5 0 0 1-7-7L14 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 17.7a1.7 1.7 0 0 1-2.4-2.4L15.5 7.6"/></svg>' + e.attach + '</p>' : '') +
-        '<p class="ph-status" aria-live="polite">Tip: hover a link to see where it really goes</p>' +
+        '<div class="ph-status" aria-live="polite">' +
+          '<span class="ph-found">🔍 <b data-found>0</b> details checked</span>' +
+          '<span class="ph-url-peek" data-peek>Hover or tap anything that looks off</span>' +
+        '</div>' +
       '</article>' +
       '<div class="ph-actions">' +
-        '<button class="ph-btn is-phish" type="button" data-pick="phish">🚩 Phish</button>' +
-        '<button class="ph-btn is-legit" type="button" data-pick="legit">✓ Legit</button>' +
+        '<button class="ph-btn is-phish" type="button" data-pick="phish"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M5 4h11l-2.3 3.5L16 11H5"/></svg>Phish</button>' +
+        '<button class="ph-btn is-legit" type="button" data-pick="legit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>Legit</button>' +
       '</div>';
+  };
+
+  const markFound = (key) => {
+    if (found.has(key)) return;
+    found.add(key);
+    const b = game.querySelector('[data-found]');
+    if (b) b.textContent = found.size;
   };
 
   const reveal = (pick) => {
     const e = deck[i];
     const right = (pick === 'phish') === e.phish;
     if (right) score++;
-    game.querySelector('.ph-bar span:last-child b').textContent = score;
+    results[i] = right;
+    game.querySelector('.ph-score-tag b').textContent = score;
+    game.querySelector('.ph-progress').innerHTML = dots();
     game.querySelector('.ph-mail').classList.add('revealed', e.phish ? 'is-phish' : 'is-legit');
     const last = i === ROUNDS - 1;
     const notes = e.notes.map((n, k) => '<li' + (e.phish ? ' data-n="' + (k + 1) + '"' : '') + '>' + n + '</li>').join('');
@@ -907,14 +936,17 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
       '</div>';
   };
 
-  const start = () => { deck = newDeck(); i = 0; score = 0; render(); };
+  const start = () => { deck = newDeck(); i = 0; score = 0; results = []; render(); };
 
   game.addEventListener('click', (ev) => {
+    const flag = ev.target.closest('.flag');
+    if (flag && !game.querySelector('.ph-mail').classList.contains('revealed')) markFound('f' + flag.dataset.n);
     const link = ev.target.closest('.ph-link');
     if (link) {
       ev.preventDefault();
-      const st = game.querySelector('.ph-status');
-      if (st) st.innerHTML = 'Good thing this is a demo. Hover before you click: <code>' + link.dataset.url + '</code>';
+      markFound('f' + (link.querySelector('.flag') ? link.querySelector('.flag').dataset.n : 'link'));
+      const st = game.querySelector('[data-peek]');
+      if (st) st.innerHTML = 'Good thing this is a demo. It really points to <code>' + link.dataset.url + '</code>';
       return;
     }
     const pick = ev.target.closest('[data-pick]');
@@ -927,9 +959,14 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
     if (ev.target.closest('[data-restart]')) start();
   });
   const showUrl = (ev) => {
+    const flag = ev.target.closest('.flag');
+    if (flag && !game.querySelector('.ph-mail').classList.contains('revealed')) markFound('f' + flag.dataset.n);
     const link = ev.target.closest('.ph-link');
-    const st = game.querySelector('.ph-status');
-    if (link && st) st.innerHTML = '<span>Goes to</span> <code>' + link.dataset.url + '</code>';
+    const st = game.querySelector('[data-peek]');
+    if (link && st) {
+      markFound('f' + (link.querySelector('.flag') ? link.querySelector('.flag').dataset.n : 'link'));
+      st.innerHTML = '<span>Goes to</span> <code>' + link.dataset.url + '</code>';
+    }
   };
   game.addEventListener('mouseover', showUrl);
   game.addEventListener('focusin', showUrl);
