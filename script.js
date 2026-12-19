@@ -786,31 +786,40 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   const game = document.getElementById('reconGame');
   if (!game) return;
   const F = (n, html) => '<span class="leak" data-n="' + n + '" tabindex="0" role="button" aria-pressed="false">' + html + '</span>';
+  const D = (n, html) => '<span class="leak" data-n="d' + n + '" tabindex="0" role="button" aria-pressed="false">' + html + '</span>';
 
   const docs = [
     { kind: 'Careers page', icon: 'i-briefcase', c: '#4a9ee0', source: 'careers.acme.com/jobs/142', title: 'Senior DevOps Engineer — Acme',
-      body: '<p>Join our growing Infrastructure team, reporting to ' + F(1, 'Dana Reyes, VP of Infrastructure') + '. You will help modernize a stack that still includes ' + F(2, 'Windows Server 2016') + ' and a ' + F(3, 'Jenkins 2.401') + ' pipeline we are migrating off of. This hybrid role is based out of our ' + F(4, 'Pittsburgh office') + ', with daily standups over Slack and Zoom. Competitive salary and benefits.</p>',
+      body: '<p>Join our growing Infrastructure team, reporting to ' + F(1, 'Dana Reyes, VP of Infrastructure') + '. You will help modernize a stack that still includes ' + F(2, 'Windows Server 2016') + ' and a ' + F(3, 'Jenkins 2.401') + ' pipeline we are migrating off of. This hybrid role is based out of our ' + F(4, 'Pittsburgh office') + ', with daily standups over Slack and Zoom. ' + D(1, 'Competitive salary and benefits.') + ' ' + D(2, 'Acme is an equal opportunity employer.') + '</p>',
       leaks: ['A named decision-maker with an exact title — enough to impersonate convincingly on a call ("Hi, this is IT, Dana asked us to...").',
               'A specific, outdated OS version. Now an attacker knows exactly which known exploits to try.',
               'A specific build-tool version does the same thing: look up the CVEs for that exact release.',
-              'Knowing the office tells you which timezone, which local helpdesk, and which accent to fake on a call.'] },
+              'Knowing the office tells you which timezone, which local helpdesk, and which accent to fake on a call.'],
+      decoys: ['Standard job-ad filler. Every posting says this; it tells an attacker nothing about the company.',
+               'Boilerplate legal language required on almost every job posting. Not useful for a pretext.'] },
     { kind: 'Social post', icon: 'i-chat', c: '#0a66c2', source: 'linkedin.com/in/jordanlee-acme', title: 'Jordan Lee',
-      body: '<p>' + F(1, 'Jordan Lee') + ' · ' + F(2, 'IT Support Specialist at Acme') + '</p><p>' + F(3, 'Started in March, previously at Keystone MSP') + '.</p><p>🎉 Thrilled to be leading the rollout of our new ticketing system — ' + F(4, 'go-live is next Monday') + '! Excited to get the whole helpdesk team on the new platform.</p>',
+      body: '<p>' + F(1, 'Jordan Lee') + ' · ' + F(2, 'IT Support Specialist at Acme') + '</p><p>' + F(3, 'Started in March, previously at Keystone MSP') + '.</p><p>🎉 Thrilled to be leading the rollout of our new ticketing system — ' + F(4, 'go-live is next Monday') + '! ' + D(1, 'Excited to get the whole helpdesk team on the new platform.') + '</p><p>' + D(2, 'Always glad to connect with other IT folks in the Pittsburgh area!') + '</p>',
       leaks: ['A real name tied to a real company — your target.',
               'The exact job title tells you this person handles IT tickets, which makes them perfect to impersonate in a helpdesk scam.',
               'A former employer is an easy icebreaker: "Hey, weren\'t you at Keystone? We worked with them."',
-              'An exact go-live date is a gift. A fake "new ticketing system login issue" email lands perfectly timed around it.'] },
+              'An exact go-live date is a gift. A fake "new ticketing system login issue" email lands perfectly timed around it.'],
+      decoys: ["Just enthusiasm, no new detail beyond the go-live date you've already got.",
+               "A friendly networking line. It doesn't reveal anything specific about Acme's systems or schedule."] },
     { kind: 'Auto-reply', icon: 'i-reply', c: '#7f56d9', source: 'Automatic reply from alex.kim@acme.com', title: 'Re: Quick question',
-      body: "<p>Thanks for your email. I'm out of the office at " + F(1, 'SecureCon Pittsburgh') + ' until ' + F(2, 'Thursday the 14th') + '. For anything urgent, please contact ' + F(3, 'Priya Shah') + ' at ' + F(4, 'priya.shah@acme.com or 555-0142') + '.</p>',
+      body: '<p>' + D(1, 'Thanks for your email.') + " I'm out of the office at " + F(1, 'SecureCon Pittsburgh') + ' until ' + F(2, 'Thursday the 14th') + '. For anything urgent, please contact ' + F(3, 'Priya Shah') + ' at ' + F(4, 'priya.shah@acme.com or 555-0142') + '. ' + D(2, "I'll get back to you as soon as I'm able.") + '</p>',
       leaks: ["Tells you exactly where this person is, and that they're likely at a security conference, which hints at their role.",
               "A precise return date gives you a safe window where this person can't easily double-check anything.",
               'A named backup contact — a second target if the first one doesn\'t bite.',
-              'A direct email and phone number skip the front desk entirely.'] },
+              'A direct email and phone number skip the front desk entirely.'],
+      decoys: ["A polite opener. Every auto-reply has one; it's not a clue.",
+               'Generic reassurance. It tells you nothing you can use.'] },
     { kind: 'Conference bio', icon: 'i-mic', c: '#f6a01a', source: 'secureconpgh.com/speakers', title: 'Featured speaker',
-      body: '<p>' + F(1, 'Alex Kim') + ', ' + F(2, 'Director of Security Operations at Acme') + ', will speak on "Modernizing Our SOC." Alex has spent the past year ' + F(3, "migrating Acme's SIEM to a new vendor") + ' and leads a team of six analysts.</p>',
+      body: '<p>' + F(1, 'Alex Kim') + ', ' + F(2, 'Director of Security Operations at Acme') + ', will speak on "Modernizing Our SOC." Alex has spent the past year ' + F(3, "migrating Acme's SIEM to a new vendor") + ' and ' + D(1, 'leads a team of six analysts') + '. ' + D(2, 'Attendees can expect real-world case studies and plenty of time for networking.') + '</p>',
       leaks: ['The name behind that out-of-office reply — now you know who Alex Kim actually is.',
               'A senior security title. Impersonating their assistant or a vendor rep opens a lot of doors.',
-              'A tooling migration means new accounts and confused employees — exactly when a fake "finish your SIEM login setup" email works best.'] },
+              'A tooling migration means new accounts and confused employees — exactly when a fake "finish your SIEM login setup" email works best.'],
+      decoys: ["Team size is mildly interesting, but alone it's not enough to act on — no name, no contact, no timing.",
+               "Standard conference-program copy. It doesn't tell you anything about Acme specifically."] },
   ];
   const TOTAL = docs.reduce((n, d) => n + d.leaks.length, 0);
 
@@ -822,7 +831,7 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
     for (let k = 0; k < deck.length; k++) {
       const r = results[k];
       let cls = k === i ? 'is-now' : '';
-      if (r) cls += r.found === r.total ? ' is-good' : r.found === 0 ? ' is-bad' : ' is-mid';
+      if (r) cls += (r.found === r.total && !r.falseCount) ? ' is-good' : (r.found === 0 || r.found <= r.falseCount) ? ' is-bad' : ' is-mid';
       out += '<span class="rc-dot ' + cls.trim() + '"></span>';
     }
     return out;
@@ -862,22 +871,34 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   const submit = () => {
     const d = deck[i];
     const total = d.leaks.length;
-    const foundCount = selected.size;
-    score += foundCount;
-    results[i] = { found: foundCount, total };
+    const picked = [...selected];
+    const foundCount = picked.filter((n) => n.charAt(0) !== 'd').length;
+    const falseCount = picked.length - foundCount;
+    const net = Math.max(0, foundCount - falseCount);
+    score += net;
+    results[i] = { found: foundCount, total, falseCount };
     const docEl = game.querySelector('.rc-doc');
     docEl.classList.add('revealed');
-    docEl.querySelectorAll('.leak').forEach((el) => { el.classList.add(selected.has(el.dataset.n) ? 'is-hit' : 'is-miss'); });
-    const notes = d.leaks.map((note, k) => {
+    docEl.querySelectorAll('.leak').forEach((el) => {
+      const n = el.dataset.n;
+      if (n.charAt(0) === 'd') { if (selected.has(n)) el.classList.add('is-false'); }
+      else el.classList.add(selected.has(n) ? 'is-hit' : 'is-miss');
+    });
+    const realNotes = d.leaks.map((note, k) => {
       const n = String(k + 1);
       return '<li data-n="' + n + '" class="' + (selected.has(n) ? 'is-hit' : 'is-miss') + '">' + note + '</li>';
     }).join('');
+    const falseNotes = d.decoys.map((note, k) => {
+      const n = 'd' + (k + 1);
+      return selected.has(n) ? '<li class="is-false"><b class="rc-false-tag">False lead</b> ' + note + '</li>' : '';
+    }).join('');
     const last = i === deck.length - 1;
-    const verdict = foundCount === total ? 'Full recon. ' : foundCount === 0 ? 'Nothing flagged. ' : 'Partial recon. ';
+    const verdict = foundCount === total && falseCount === 0 ? 'Full recon. ' : net === 0 ? 'Nothing useful flagged. ' : 'Partial recon. ';
+    const tail = foundCount + ' of ' + total + ' found' + (falseCount ? ', ' + falseCount + ' false lead' + (falseCount > 1 ? 's' : '') : '');
     game.querySelector('.rc-actions').outerHTML =
       '<div class="rc-result">' +
-        '<p class="rc-verdict">' + verdict + '<span>' + foundCount + ' of ' + total + ' found</span></p>' +
-        '<ol class="rc-notes">' + notes + '</ol>' +
+        '<p class="rc-verdict">' + verdict + '<span>' + tail + '</span></p>' +
+        '<ol class="rc-notes">' + realNotes + falseNotes + '</ol>' +
         '<button class="rc-btn rc-next" type="button" data-next>' + (last ? 'See my report →' : 'Next document →') + '</button>' +
       '</div>';
     game.querySelector('.rc-score-tag b').textContent = score;

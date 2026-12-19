@@ -1077,8 +1077,10 @@ body::after {
 }
 .rc-doc.revealed .leak.is-hit { background: color-mix(in srgb, #2fbf71 24%, transparent); color: var(--text); }
 .rc-doc.revealed .leak.is-miss { background: color-mix(in srgb, #ff4d4d 22%, transparent); color: var(--text); }
-.rc-doc.revealed .leak::after {
-  content: attr(data-n);
+.rc-doc.revealed .leak.is-false { background: color-mix(in srgb, #ff8a3d 26%, transparent); color: var(--text); }
+.rc-doc.revealed .leak.is-hit::after,
+.rc-doc.revealed .leak.is-miss::after,
+.rc-doc.revealed .leak.is-false::after {
   display: inline-grid;
   place-items: center;
   width: 16px;
@@ -1091,8 +1093,9 @@ body::after {
   font-weight: 700;
   vertical-align: 2px;
 }
-.rc-doc.revealed .leak.is-hit::after { background: #2fbf71; content: "✓"; }
-.rc-doc.revealed .leak.is-miss::after { background: #ff4d4d; }
+.rc-doc.revealed .leak.is-hit::after { content: "✓"; background: #2fbf71; }
+.rc-doc.revealed .leak.is-miss::after { content: attr(data-n); background: #ff4d4d; }
+.rc-doc.revealed .leak.is-false::after { content: "✗"; background: #ff8a3d; }
 
 .rc-actions, .rc-result { margin-top: 14px; }
 .rc-btn {
@@ -1137,6 +1140,8 @@ body::after {
 }
 .rc-notes li.is-hit::before { content: "✓"; background: #2fbf71; }
 .rc-notes li.is-miss::before { background: #ff4d4d; }
+.rc-notes li.is-false::before { content: "✗"; background: #ff8a3d; }
+.rc-false-tag { color: #ff8a3d; font-weight: 600; }
 .rc-next { margin-top: 16px; background: var(--text); color: var(--bg); border-color: var(--text); }
 .rc-next:hover { opacity: 0.9; }
 
