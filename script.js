@@ -788,25 +788,25 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
   const F = (n, html) => '<span class="leak" data-n="' + n + '" tabindex="0" role="button" aria-pressed="false">' + html + '</span>';
 
   const docs = [
-    { kind: 'Careers page', source: 'careers.acme.com/jobs/142', title: 'Senior DevOps Engineer — Acme',
+    { kind: 'Careers page', icon: 'i-briefcase', c: '#4a9ee0', source: 'careers.acme.com/jobs/142', title: 'Senior DevOps Engineer — Acme',
       body: '<p>Join our growing Infrastructure team, reporting to ' + F(1, 'Dana Reyes, VP of Infrastructure') + '. You will help modernize a stack that still includes ' + F(2, 'Windows Server 2016') + ' and a ' + F(3, 'Jenkins 2.401') + ' pipeline we are migrating off of. This hybrid role is based out of our ' + F(4, 'Pittsburgh office') + ', with daily standups over Slack and Zoom. Competitive salary and benefits.</p>',
       leaks: ['A named decision-maker with an exact title — enough to impersonate convincingly on a call ("Hi, this is IT, Dana asked us to...").',
               'A specific, outdated OS version. Now an attacker knows exactly which known exploits to try.',
               'A specific build-tool version does the same thing: look up the CVEs for that exact release.',
               'Knowing the office tells you which timezone, which local helpdesk, and which accent to fake on a call.'] },
-    { kind: 'Social post', source: 'linkedin.com/in/jordanlee-acme', title: 'Jordan Lee',
+    { kind: 'Social post', icon: 'i-chat', c: '#0a66c2', source: 'linkedin.com/in/jordanlee-acme', title: 'Jordan Lee',
       body: '<p>' + F(1, 'Jordan Lee') + ' · ' + F(2, 'IT Support Specialist at Acme') + '</p><p>' + F(3, 'Started in March, previously at Keystone MSP') + '.</p><p>🎉 Thrilled to be leading the rollout of our new ticketing system — ' + F(4, 'go-live is next Monday') + '! Excited to get the whole helpdesk team on the new platform.</p>',
       leaks: ['A real name tied to a real company — your target.',
               'The exact job title tells you this person handles IT tickets, which makes them perfect to impersonate in a helpdesk scam.',
               'A former employer is an easy icebreaker: "Hey, weren\'t you at Keystone? We worked with them."',
               'An exact go-live date is a gift. A fake "new ticketing system login issue" email lands perfectly timed around it.'] },
-    { kind: 'Auto-reply', source: 'Automatic reply from alex.kim@acme.com', title: 'Re: Quick question',
+    { kind: 'Auto-reply', icon: 'i-reply', c: '#7f56d9', source: 'Automatic reply from alex.kim@acme.com', title: 'Re: Quick question',
       body: "<p>Thanks for your email. I'm out of the office at " + F(1, 'SecureCon Pittsburgh') + ' until ' + F(2, 'Thursday the 14th') + '. For anything urgent, please contact ' + F(3, 'Priya Shah') + ' at ' + F(4, 'priya.shah@acme.com or 555-0142') + '.</p>',
       leaks: ["Tells you exactly where this person is, and that they're likely at a security conference, which hints at their role.",
               "A precise return date gives you a safe window where this person can't easily double-check anything.",
               'A named backup contact — a second target if the first one doesn\'t bite.',
               'A direct email and phone number skip the front desk entirely.'] },
-    { kind: 'Conference bio', source: 'secureconpgh.com/speakers', title: 'Featured speaker',
+    { kind: 'Conference bio', icon: 'i-mic', c: '#f6a01a', source: 'secureconpgh.com/speakers', title: 'Featured speaker',
       body: '<p>' + F(1, 'Alex Kim') + ', ' + F(2, 'Director of Security Operations at Acme') + ', will speak on "Modernizing Our SOC." Alex has spent the past year ' + F(3, "migrating Acme's SIEM to a new vendor") + ' and leads a team of six analysts.</p>',
       leaks: ['The name behind that out-of-office reply — now you know who Alex Kim actually is.',
               'A senior security title. Impersonating their assistant or a vendor rep opens a lot of doors.',
@@ -832,12 +832,13 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
     const d = deck[i];
     selected = new Set();
     game.innerHTML =
+      '<div class="rc-case" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/></svg>Case file: Acme · recon</div>' +
       '<div class="rc-bar">' +
         '<div class="rc-progress" aria-hidden="true">' + dots() + '</div>' +
         '<span class="rc-score-tag">Found <b>' + score + '</b>/' + TOTAL + '</span>' +
       '</div>' +
-      '<article class="rc-doc">' +
-        '<div class="rc-chrome"><span class="rc-kind">' + d.kind + '</span><span class="rc-source">' + d.source + '</span></div>' +
+      '<article class="rc-doc" style="--c:' + d.c + '">' +
+        '<div class="rc-chrome"><span class="rc-kind"><svg><use href="#' + d.icon + '"/></svg>' + d.kind + '</span><span class="rc-source">' + d.source + '</span></div>' +
         '<h4 class="rc-title">' + d.title + '</h4>' +
         '<div class="rc-body">' + d.body + '</div>' +
         '<div class="rc-status" aria-live="polite"><span class="rc-found">🔍 <b data-found>0</b> marked as useful</span></div>' +

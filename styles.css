@@ -996,6 +996,13 @@ body::after {
   max-width: 720px;
   scroll-margin-top: 90px;
 }
+.rc-case {
+  display: flex; align-items: center; gap: 7px;
+  margin-bottom: 12px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--faint);
+}
+.rc-case svg { width: 13px; height: 13px; fill: none; stroke: var(--faint); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .rc-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .rc-progress { display: flex; gap: 6px; }
 .rc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: background 0.3s, transform 0.3s; }
@@ -1012,15 +1019,27 @@ body::after {
   background: var(--surface);
   overflow: hidden;
   transition: border-color 0.3s, box-shadow 0.3s;
+  animation: rc-card-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.rc-chrome { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--bg); }
+@keyframes rc-card-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+.rc-doc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(360px circle at 100% 0%, color-mix(in srgb, var(--c, var(--accent)) 14%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.rc-chrome { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 92%, var(--c, var(--accent)) 8%); }
 .rc-kind {
+  display: inline-flex; align-items: center; gap: 6px;
   font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); border-radius: 999px; padding: 3px 9px;
+  color: var(--c, var(--accent)); border: 1px solid color-mix(in srgb, var(--c, var(--accent)) 40%, var(--line)); border-radius: 999px; padding: 3px 10px 3px 8px;
 }
+.rc-kind svg { width: 13px; height: 13px; fill: none; stroke: var(--c, var(--accent)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rc-source { font-family: var(--mono); font-size: 12px; color: var(--faint); overflow-wrap: anywhere; }
-.rc-title { padding: 18px 20px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
-.rc-body { padding: 12px 20px 4px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.rc-title { position: relative; z-index: 1; padding: 18px 20px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+.rc-body { position: relative; z-index: 1; padding: 12px 20px 4px; font-size: 15px; line-height: 1.6; color: var(--muted); }
 .rc-body p + p { margin-top: 10px; }
 .rc-status {
   display: flex;
@@ -1039,13 +1058,14 @@ body::after {
 .rc-found b { color: var(--accent); font-weight: 600; }
 
 /* Before submitting: clues are clickable but not highlighted, only a hover hints they're inspectable */
-.rc-doc:not(.revealed) .leak { cursor: pointer; border-bottom: 1px dotted var(--faint); transition: background 0.2s, color 0.2s; border-radius: 3px; }
-.rc-doc:not(.revealed) .leak:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.rc-doc:not(.revealed) .leak { cursor: pointer; border-bottom: 1px dotted var(--faint); transition: background 0.2s, color 0.2s, box-shadow 0.2s; border-radius: 3px; }
+.rc-doc:not(.revealed) .leak:hover { background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); }
 .rc-doc:not(.revealed) .leak.is-selected {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: color-mix(in srgb, var(--c, var(--accent)) 28%, transparent);
   color: var(--text);
   border-bottom-style: solid;
-  border-color: var(--accent);
+  border-color: var(--c, var(--accent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, var(--accent)) 35%, transparent);
 }
 
 /* After submitting: correct finds turn green, missed ones turn red */
